@@ -7,7 +7,7 @@ use Paytic\Payments\Models\AbstractModels\Traits\HasAffectedRowsResultTrait;
 use Paytic\Payments\Models\Tokens\Token;
 use Paytic\Payments\Utility\PackageConfig;
 
-class ReserveTokenTransactionLock
+class TokenTransactionLock
 {
     use HasAffectedRowsResultTrait;
 
@@ -15,19 +15,19 @@ class ReserveTokenTransactionLock
     {
     }
 
-    public static function for(Token $token): bool
+    public static function reserve(Token $token): bool
     {
-        return (new self($token))->execute();
+        return (new self($token))->executeReserve();
     }
 
-    public function execute(): bool
+    public function executeReserve(): bool
     {
-        $query = $this->buildQuery();
+        $query = $this->buildReserveQuery();
         $result = $query->execute();
         return $this->resultHasRows($result);
     }
 
-    protected function buildQuery()
+    protected function buildReserveQuery()
     {
         $cooldownHours = PackageConfig::tokenTransactionCooldownHours();
         $cooldownHours = $cooldownHours > 0 ? $cooldownHours : 3;

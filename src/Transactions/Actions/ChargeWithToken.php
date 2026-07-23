@@ -9,7 +9,7 @@ use Paytic\Payments\Exception\InvalidArgumentException;
 use Paytic\Payments\Exception\RequestNotSupportedException;
 use Paytic\Payments\Models\Tokens\Token;
 use Paytic\Payments\Models\Transactions\Transaction;
-use Paytic\Payments\Tokens\Actions\ReserveTokenTransactionLock;
+use Paytic\Payments\Tokens\Actions\TokenTransactionLock;
 
 /**
  * Class ChargeWithToken
@@ -54,7 +54,7 @@ class ChargeWithToken
             throw new InvalidArgumentException("Invalid or missing token for Transaction ID: " . $this->transaction->id);
         }
 
-        $reserved = ReserveTokenTransactionLock::for($token);
+        $reserved = TokenTransactionLock::reserve($token);
         if ($reserved !== true) {
             throw new InvalidArgumentException("Token is in cooldown period and cannot be charged yet for Transaction ID: " . $this->transaction->id);
         }

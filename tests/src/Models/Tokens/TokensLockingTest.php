@@ -7,12 +7,9 @@ namespace Paytic\Payments\Tests\Models\Tokens;
 use Mockery;
 use Paytic\Payments\Models\Tokens\Token;
 use Paytic\Payments\Models\Tokens\Tokens;
-use Paytic\Payments\Tokens\Actions\ReserveTokenTransactionLock;
+use Paytic\Payments\Tokens\Actions\TokenTransactionLock;
 use Paytic\Payments\Tests\AbstractTestCase;
 
-/**
- * @deprecated Tests moved to Tokens\Actions. Kept for backwards compatibility.
- */
 class TokensLockingTest extends AbstractTestCase
 {
     public function testReserveTransactionLockUpdatesRowWhenAllowed(): void
@@ -33,6 +30,6 @@ class TokensLockingTest extends AbstractTestCase
         $token->id = 99;
         $token->shouldReceive('getManager')->andReturn($repository);
 
-        self::assertTrue(ReserveTokenTransactionLock::for($token));
+        self::assertTrue(TokenTransactionLock::reserve($token));
     }
 }

@@ -7,12 +7,12 @@ namespace Paytic\Payments\Tests\Tokens\Actions;
 use Mockery;
 use Paytic\Payments\Models\Tokens\Token;
 use Paytic\Payments\Models\Tokens\Tokens;
-use Paytic\Payments\Tokens\Actions\ReserveTokenTransactionLock;
+use Paytic\Payments\Tokens\Actions\TokenTransactionLock;
 use Paytic\Payments\Tests\AbstractTestCase;
 
-class ReserveTokenTransactionLockTest extends AbstractTestCase
+class TokenTransactionLockTest extends AbstractTestCase
 {
-    public function testExecuteUpdatesRowWhenAllowed(): void
+    public function testReserveUpdatesRowWhenAllowed(): void
     {
         $query = Mockery::mock();
         $query->shouldReceive('data')->once()->with(Mockery::on(function ($data) {
@@ -30,10 +30,10 @@ class ReserveTokenTransactionLockTest extends AbstractTestCase
         $token->id = 99;
         $token->shouldReceive('getManager')->andReturn($repository);
 
-        self::assertTrue(ReserveTokenTransactionLock::for($token));
+        self::assertTrue(TokenTransactionLock::reserve($token));
     }
 
-    public function testExecuteReturnsFalseWhenInCooldown(): void
+    public function testReserveReturnsFalseWhenInCooldown(): void
     {
         $query = Mockery::mock();
         $query->shouldReceive('data')->once()->andReturnSelf();
@@ -48,6 +48,6 @@ class ReserveTokenTransactionLockTest extends AbstractTestCase
         $token->id = 50;
         $token->shouldReceive('getManager')->andReturn($repository);
 
-        self::assertFalse(ReserveTokenTransactionLock::for($token));
+        self::assertFalse(TokenTransactionLock::reserve($token));
     }
 }

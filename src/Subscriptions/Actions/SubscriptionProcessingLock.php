@@ -7,7 +7,7 @@ use Paytic\Payments\Models\AbstractModels\Traits\HasAffectedRowsResultTrait;
 use Paytic\Payments\Models\Subscriptions\Subscription;
 use Paytic\Payments\Utility\PackageConfig;
 
-class AcquireSubscriptionProcessingLock
+class SubscriptionProcessingLock
 {
     use HasAffectedRowsResultTrait;
 
@@ -15,19 +15,33 @@ class AcquireSubscriptionProcessingLock
     {
     }
 
-    public static function for(Subscription $subscription): bool
+    public static function acquire(Subscription $subscription): bool
     {
-        return (new self($subscription))->execute();
+        return (new self($subscription))->executeAcquire();
     }
 
-    public function execute(): bool
+    public static function release(Subscription $subscription): void
     {
-        $query = $this->buildQuery();
+        (new self($subscription))->executeRelease();
+    }
+
+    public function executeAcquire(): bool
+    {
+        $query = $this->buildAcquireQuery();
         $result = $query->execute();
         return $this->resultHasRows($result);
     }
 
-    protected function buildQuery()
+    public function executeRelease(): void
+    {
+        $query = $this->subscription->getManager()->newUpdateQuery();
+        $query->data(['processing_locked_until' => null]);
+        $query->where('id = ?', $this->subscription->id);
+        $query->limit(1);
+        $query->execute();
+    }
+
+    protected function buildAcquireQuery()
     {
         $lockMinutes = PackageConfig::subscriptionProcessingLockMinutes();
         $lockMinutes = $lockMinutes > 0 ? $lockMinutes : 30;

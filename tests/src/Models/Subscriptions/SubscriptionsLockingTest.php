@@ -7,13 +7,9 @@ namespace Paytic\Payments\Tests\Models\Subscriptions;
 use Mockery;
 use Paytic\Payments\Models\Subscriptions\Subscription;
 use Paytic\Payments\Models\Subscriptions\Subscriptions;
-use Paytic\Payments\Subscriptions\Actions\AcquireSubscriptionProcessingLock;
-use Paytic\Payments\Subscriptions\Actions\ReleaseSubscriptionProcessingLock;
+use Paytic\Payments\Subscriptions\Actions\SubscriptionProcessingLock;
 use Paytic\Payments\Tests\AbstractTestCase;
 
-/**
- * @deprecated Tests moved to Subscriptions\Actions. Kept for backwards compatibility.
- */
 class SubscriptionsLockingTest extends AbstractTestCase
 {
     public function testAcquireProcessingLockUpdatesRowWhenAllowed(): void
@@ -34,7 +30,7 @@ class SubscriptionsLockingTest extends AbstractTestCase
         $subscription->id = 10;
         $subscription->shouldReceive('getManager')->andReturn($repository);
 
-        self::assertTrue(AcquireSubscriptionProcessingLock::for($subscription));
+        self::assertTrue(SubscriptionProcessingLock::acquire($subscription));
     }
 
     public function testReleaseProcessingLockClearsLockField(): void
@@ -52,6 +48,6 @@ class SubscriptionsLockingTest extends AbstractTestCase
         $subscription->id = 11;
         $subscription->shouldReceive('getManager')->andReturn($repository);
 
-        ReleaseSubscriptionProcessingLock::for($subscription);
+        SubscriptionProcessingLock::release($subscription);
     }
 }
