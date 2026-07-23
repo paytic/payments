@@ -35,6 +35,7 @@ use Paytic\Payments\Subscriptions\Statuses\Pending;
  * @property string|DateTime $cancel_at
  * @property string|DateTime $ended_at
  * @property string|DateTime $charge_at
+ * @property string|DateTime $processing_locked_until
  *
  * @property int $charge_attempts
  * @property int $charge_count
@@ -83,7 +84,8 @@ trait SubscriptionTrait
             'start_at' => 'date',
             'cancel_at' => 'date',
             'ended_at' => 'date',
-            'charge_at' => 'datetime'
+            'charge_at' => 'datetime',
+            'processing_locked_until' => 'datetime',
         ];
         foreach ($fields as $field => $cast) {
             if ($this->hasCast($field)) {

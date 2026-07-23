@@ -40,6 +40,7 @@ trait SubscriptionsTrait
         $query = $this->paramsToQuery();
         $query->where('charge_at IS NOT NULL');
         $query->where('charge_at < NOW()');
+        $query->where('(processing_locked_until IS NULL OR processing_locked_until <= NOW())');
         $query->order(['charge_at', 'ASC']);
         $query->limit($count);
         return $this->findByQuery($query);

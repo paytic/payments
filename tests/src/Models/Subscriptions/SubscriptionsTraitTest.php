@@ -58,6 +58,7 @@ class SubscriptionsTraitTest extends AbstractTest
             'SELECT `payments-subscriptions`.* '
             . 'FROM `payments-subscriptions` '
             . 'WHERE charge_at IS NOT NULL AND charge_at < NOW() '
+            . 'AND (processing_locked_until IS NULL OR processing_locked_until <= NOW()) '
             . 'ORDER BY `charge_at` ASC LIMIT 10',
             (string)$query
         );

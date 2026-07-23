@@ -45,18 +45,43 @@ class ChargeSubscription extends ObservableAction
         $this->info('START ' . self::class);
         $this->info('--ID:' . $this->subscription->id);
 
-        PaymentsEvents::dispatch(SubscriptionChargeStartAttempt::class, $this->subscription);
-
-        try {
-            $this->subscription->guardIsChargeable();
-        } catch (SubscriptionNotChargeable $exception) {
-            $this->error('----- SUBSCRIPTION NOT CHARGEABLE: ' . $exception->getMessage());
+        if ($this->acquireProcessingLock() !== true) {
+            $this->info('----- SUBSCRIPTION IS PROCESSING: ' . $this->subscription->id);
             return;
         }
 
-        $transaction = $this->determineTransaction();
-        $this->chargeTransaction($transaction);
-        $this->info('END ' . self::class);
+        PaymentsEvents::dispatch(SubscriptionChargeStartAttempt::class, $this->subscription);
+
+        try {
+            try {
+                $this->subscription->guardIsChargeable();
+            } catch (SubscriptionNotChargeable $exception) {
+                $this->error('----- SUBSCRIPTION NOT CHARGEABLE: ' . $exception->getMessage());
+                return;
+            }
+
+            $transaction = $this->determineTransaction();
+            $this->chargeTransaction($transaction);
+            $this->info('END ' . self::class);
+        } finally {
+            $this->releaseProcessingLock();
+        }
+    }
+
+    protected function acquireProcessingLock(): bool
+    {
+        if (!$this->subscription instanceof Subscription) {
+            return true;
+        }
+        return SubscriptionProcessingLock::acquire($this->subscription);
+    }
+
+    protected function releaseProcessingLock(): void
+    {
+        if (!$this->subscription instanceof Subscription) {
+            return;
+        }
+        SubscriptionProcessingLock::release($this->subscription);
     }
 
     protected function determineTransaction(): Transaction|Record

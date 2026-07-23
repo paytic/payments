@@ -7,7 +7,9 @@ use Omnipay\Common\Message\AbstractResponse;
 use Paytic\Payments\Actions\GatewayNotifications\UpdatePaymentModelsFromResponse;
 use Paytic\Payments\Exception\InvalidArgumentException;
 use Paytic\Payments\Exception\RequestNotSupportedException;
+use Paytic\Payments\Models\Tokens\Token;
 use Paytic\Payments\Models\Transactions\Transaction;
+use Paytic\Payments\Tokens\Actions\TokenTransactionLock;
 
 /**
  * Class ChargeWithToken
@@ -37,10 +39,25 @@ class ChargeWithToken
 
     protected function execute(): AbstractResponse
     {
+        $this->reserveTokenForTransaction();
         $response = $this->sendRequest();
-        $this->processReponse($response);
+        $this->processResponse($response);
 
         return $response;
+    }
+
+    protected function reserveTokenForTransaction(): void
+    {
+        /** @var Token|null $token */
+        $token = $this->transaction->getToken();
+        if (!$token instanceof Token) {
+            throw new InvalidArgumentException("Invalid or missing token for Transaction ID: " . $this->transaction->id);
+        }
+
+        $reserved = TokenTransactionLock::reserve($token);
+        if ($reserved !== true) {
+            throw new InvalidArgumentException("Token is in cooldown period and cannot be charged yet for Transaction ID: " . $this->transaction->id);
+        }
     }
 
     protected function sendRequest(): AbstractResponse
@@ -56,7 +73,7 @@ class ChargeWithToken
         return $response;
     }
 
-    protected function processReponse($response)
+    protected function processResponse($response)
     {
         $action = UpdatePaymentModelsFromResponse::createFor($response, $this->purchase, 'TOKEN');
         $action->withTransaction($this->transaction);
