@@ -6,9 +6,9 @@ use DateTimeImmutable;
 use Exception;
 use Nip\Config\Config;
 use Nip\Database\Query\Update;
-use Nip\Database\Result;
 use Nip\Records\AbstractModels\Record;
 use Paytic\Omnipay\Common\Models\TokenInterface;
+use Paytic\Payments\Models\AbstractModels\Traits\HasAffectedRowsResultTrait;
 use Paytic\Payments\Models\AbstractModels\HasCustomer\HasCustomerRepository;
 use Paytic\Payments\Models\AbstractModels\HasDatabase\HasDatabaseConnectionTrait;
 use Paytic\Payments\Models\AbstractModels\HasPaymentMethod\HasPaymentMethodRepository;
@@ -23,6 +23,7 @@ use Paytic\Payments\Utility\PaymentsModels;
  */
 trait TokensTrait
 {
+    use HasAffectedRowsResultTrait;
     use HasCustomerRepository;
     use HasDatabaseConnectionTrait;
     use HasPaymentMethodRepository;
@@ -118,15 +119,6 @@ trait TokensTrait
         $query->limit(1);
 
         return $query;
-    }
-
-    protected function resultHasRows($result): bool
-    {
-        if ($result instanceof Result) {
-            $rows = $result->numRows();
-            return is_numeric($rows) && (int) $rows > 0;
-        }
-        return is_numeric($result) && (int) $result > 0;
     }
 
     /**

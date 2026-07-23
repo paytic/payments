@@ -8,12 +8,12 @@ use ByTIC\Models\SmartProperties\RecordsTraits\HasStatus\RecordsTrait;
 use Exception;
 use Nip\Config\Config;
 use Nip\Database\Query\Update;
-use Nip\Database\Result;
 use Nip\Records\Collections\Collection;
 use Paytic\Payments\Models\AbstractModels\HasCustomer\HasCustomerRepository;
 use Paytic\Payments\Models\AbstractModels\HasDatabase\HasDatabaseConnectionTrait;
 use Paytic\Payments\Models\AbstractModels\HasPaymentMethod\HasPaymentMethodRepository;
 use Paytic\Payments\Models\AbstractModels\HasToken\HasTokenRepository;
+use Paytic\Payments\Models\AbstractModels\Traits\HasAffectedRowsResultTrait;
 use Paytic\Payments\Models\Subscriptions\Filters\FilterManager;
 use Paytic\Payments\Subscriptions\ChargeMethods\Internal;
 use Paytic\Payments\Subscriptions\Statuses\Pending;
@@ -28,6 +28,7 @@ use Paytic\Payments\Utility\PaymentsModels;
  */
 trait SubscriptionsTrait
 {
+    use HasAffectedRowsResultTrait;
     use HasCustomerRepository;
     use HasDatabaseConnectionTrait;
     use HasTokenRepository;
@@ -84,15 +85,6 @@ trait SubscriptionsTrait
         $query->limit(1);
 
         return $query;
-    }
-
-    protected function resultHasRows($result): bool
-    {
-        if ($result instanceof Result) {
-            $rows = $result->numRows();
-            return is_numeric($rows) && (int) $rows > 0;
-        }
-        return is_numeric($result) && (int) $result > 0;
     }
 
     /**

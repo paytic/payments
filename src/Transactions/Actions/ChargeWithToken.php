@@ -40,7 +40,7 @@ class ChargeWithToken
     {
         $this->reserveTokenForTransaction();
         $response = $this->sendRequest();
-        $this->processReponse($response);
+        $this->processResponse($response);
 
         return $response;
     }
@@ -50,12 +50,12 @@ class ChargeWithToken
         /** @var Token|null $token */
         $token = $this->transaction->getToken();
         if (!$token instanceof Token) {
-            throw new InvalidArgumentException("No token found for Transaction ID:" . $this->transaction->id);
+            throw new InvalidArgumentException("Invalid or missing token for Transaction ID: " . $this->transaction->id);
         }
 
         $reserved = $token->getManager()->reserveTransactionLock($token);
         if ($reserved !== true) {
-            throw new InvalidArgumentException("Token locked for Transaction ID:" . $this->transaction->id);
+            throw new InvalidArgumentException("Token is in cooldown period and cannot be charged yet for Transaction ID: " . $this->transaction->id);
         }
     }
 
@@ -72,7 +72,7 @@ class ChargeWithToken
         return $response;
     }
 
-    protected function processReponse($response)
+    protected function processResponse($response)
     {
         $action = UpdatePaymentModelsFromResponse::createFor($response, $this->purchase, 'TOKEN');
         $action->withTransaction($this->transaction);

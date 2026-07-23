@@ -48,6 +48,5 @@ class SubscriptionsLockingTest extends AbstractTestCase
         $subscription->id = 11;
 
         $repository->releaseProcessingLock($subscription);
-        self::assertTrue(true);
     }
 }
