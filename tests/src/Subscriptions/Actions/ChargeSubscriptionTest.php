@@ -19,13 +19,17 @@ class ChargeSubscriptionTest extends AbstractTestCase
             ->once()
             ->with(Mockery::on(function (array $params): bool {
                 $where = $params['where'] ?? [];
+                $dateConditionValid = isset($where[2])
+                    && $where[2][0] === 'created > ?'
+                    && is_string($where[2][1])
+                    && strtotime($where[2][1]) !== false;
 
                 return isset($where[0], $where[1], $where[2])
                     && $where[0][0] === 'id_token = ?'
                     && $where[0][1] === 10
                     && $where[1][0] === 'status = ?'
                     && $where[1][1] === 'active'
-                    && $where[2][0] === 'created > DATE_SUB(NOW(), INTERVAL 3 HOUR)';
+                    && $dateConditionValid;
             }))
             ->andReturn(Mockery::mock(Record::class));
 

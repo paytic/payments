@@ -21,10 +21,11 @@ class ExecutionLock
     public function acquire(): bool
     {
         $path = $this->generatePath();
-        $handle = fopen($path, 'c+');
+        $handle = fopen($path, 'a+');
         if ($handle === false) {
             return false;
         }
+        @chmod($path, 0600);
         if (flock($handle, LOCK_EX | LOCK_NB) === false) {
             fclose($handle);
             return false;
@@ -47,7 +48,11 @@ class ExecutionLock
     {
         return rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR)
             . DIRECTORY_SEPARATOR
-            . 'paytic-payments-lock-' . $this->sanitizeName($this->name) . '.lock';
+            . 'paytic-payments-lock-'
+            . $this->sanitizeName($this->name)
+            . '-'
+            . substr(sha1($this->name), 0, 12)
+            . '.lock';
     }
 
     protected function sanitizeName(string $name): string

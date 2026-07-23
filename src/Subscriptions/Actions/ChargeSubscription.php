@@ -3,6 +3,7 @@
 namespace Paytic\Payments\Subscriptions\Actions;
 
 use Bytic\Actions\ObservableAction;
+use DateTimeImmutable;
 use Exception;
 use Nip\Records\Record;
 use Paytic\CommonObjects\Subscription\Exception\SubscriptionNotChargeable;
@@ -52,17 +53,16 @@ class ChargeSubscription extends ObservableAction
         }
 
         $tokenLock = null;
-        $tokenId = (int) $this->subscription->id_token;
-        if ($tokenId > 0) {
-            $tokenLock = ExecutionLock::make('subscription-token-charge-' . $tokenId);
-            if ($tokenLock->acquire() === false) {
-                $this->info('SKIP ' . self::class . ' - token lock active');
-                $subscriptionLock->release();
-                return;
-            }
-        }
-
         try {
+            $tokenId = (int) $this->subscription->id_token;
+            if ($tokenId > 0) {
+                $tokenLock = ExecutionLock::make('subscription-token-charge-' . $tokenId);
+                if ($tokenLock->acquire() === false) {
+                    $this->info('SKIP ' . self::class . ' - token lock active');
+                    return;
+                }
+            }
+
             $this->info('START ' . self::class);
             $this->info('--ID:' . $this->subscription->id);
 
@@ -84,7 +84,7 @@ class ChargeSubscription extends ObservableAction
             $this->chargeTransaction($transaction);
             $this->info('END ' . self::class);
         } finally {
-            if ($tokenLock instanceof ExecutionLock) {
+            if ($tokenLock !== null) {
                 $tokenLock->release();
             }
             $subscriptionLock->release();
@@ -97,16 +97,23 @@ class ChargeSubscription extends ObservableAction
         if ($tokenId < 1) {
             return false;
         }
-        $hours = (int) config('payments.subscriptions.token_charge_lock_hours', 3);
-        if ($hours < 1) {
+        $configuredHours = config('payments.subscriptions.token_charge_lock_hours', 3);
+        if (!is_numeric($configuredHours)) {
+            $this->error('----- INVALID CONFIG: payments.subscriptions.token_charge_lock_hours must be numeric');
             return false;
         }
+        $hours = (int) $configuredHours;
+        if ($hours < 1) {
+            $this->error('----- INVALID CONFIG: payments.subscriptions.token_charge_lock_hours must be >= 1');
+            return false;
+        }
+        $threshold = (new DateTimeImmutable())->modify('-' . $hours . ' hours')->format('Y-m-d H:i:s');
 
         return PaymentsModels::transactions()->findOneByParams([
             'where' => [
                 ['id_token = ?', $tokenId],
                 ['status = ?', TransactionActive::NAME],
-                ['created > DATE_SUB(NOW(), INTERVAL ' . $hours . ' HOUR)'],
+                ['created > ?', $threshold],
             ],
         ]) instanceof Record;
     }
