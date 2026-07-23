@@ -37,7 +37,7 @@ class ExecutionLock
 
     public function release(): void
     {
-        if (!is_resource($this->handle)) {
+        if ($this->handle === null) {
             return;
         }
         flock($this->handle, LOCK_UN);
