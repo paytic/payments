@@ -21,12 +21,10 @@ class ExecutionLock
     public function acquire(): bool
     {
         $path = $this->generatePath();
+        $originalUmask = umask(0117);
         $handle = fopen($path, 'a+');
+        umask($originalUmask);
         if ($handle === false) {
-            return false;
-        }
-        if (chmod($path, 0600) === false) {
-            fclose($handle);
             return false;
         }
         if (flock($handle, LOCK_EX | LOCK_NB) === false) {
