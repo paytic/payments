@@ -46,4 +46,8 @@ return [
         'connection' => 'main',
         'migrations' => true,
     ],
+
+    'subscriptions' => [
+        'token_charge_lock_hours' => 3,
+    ],
 ];

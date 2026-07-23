@@ -9,12 +9,15 @@ use Paytic\CommonObjects\Subscription\Exception\SubscriptionNotChargeable;
 use Paytic\CommonObjects\Subscription\SubscriptionInterface;
 use Paytic\Payments\Models\Subscriptions\Subscription;
 use Paytic\Payments\Models\Transactions\Transaction;
+use Paytic\Payments\Models\Transactions\Statuses\Active as TransactionActive;
 use Paytic\Payments\Subscriptions\Actions\Charges\ChargedFailed;
 use Paytic\Payments\Subscriptions\Actions\Charges\ChargedSuccessfully;
 use Paytic\Payments\Subscriptions\Events\Charges\SubscriptionChargeStartAttempt;
 use Paytic\Payments\Transactions\Actions\ChargeWithToken;
 use Paytic\Payments\Transactions\Actions\CreateNewTransactionInSubscription;
+use Paytic\Payments\Utility\ExecutionLock;
 use Paytic\Payments\Utility\PaymentsEvents;
+use Paytic\Payments\Utility\PaymentsModels;
 
 /**
  * Class ChargeSubscription
@@ -42,21 +45,70 @@ class ChargeSubscription extends ObservableAction
 
     public function execute()
     {
-        $this->info('START ' . self::class);
-        $this->info('--ID:' . $this->subscription->id);
-
-        PaymentsEvents::dispatch(SubscriptionChargeStartAttempt::class, $this->subscription);
-
-        try {
-            $this->subscription->guardIsChargeable();
-        } catch (SubscriptionNotChargeable $exception) {
-            $this->error('----- SUBSCRIPTION NOT CHARGEABLE: ' . $exception->getMessage());
+        $subscriptionLock = ExecutionLock::make('subscription-charge-' . $this->subscription->id);
+        if ($subscriptionLock->acquire() === false) {
+            $this->info('SKIP ' . self::class . ' - subscription lock active');
             return;
         }
 
-        $transaction = $this->determineTransaction();
-        $this->chargeTransaction($transaction);
-        $this->info('END ' . self::class);
+        $tokenLock = null;
+        $tokenId = (int) $this->subscription->id_token;
+        if ($tokenId > 0) {
+            $tokenLock = ExecutionLock::make('subscription-token-charge-' . $tokenId);
+            if ($tokenLock->acquire() === false) {
+                $this->info('SKIP ' . self::class . ' - token lock active');
+                $subscriptionLock->release();
+                return;
+            }
+        }
+
+        try {
+            $this->info('START ' . self::class);
+            $this->info('--ID:' . $this->subscription->id);
+
+            PaymentsEvents::dispatch(SubscriptionChargeStartAttempt::class, $this->subscription);
+
+            try {
+                $this->subscription->guardIsChargeable();
+            } catch (SubscriptionNotChargeable $exception) {
+                $this->error('----- SUBSCRIPTION NOT CHARGEABLE: ' . $exception->getMessage());
+                return;
+            }
+
+            if ($this->tokenWithinLockInterval()) {
+                $this->error('----- SUBSCRIPTION CHARGE SKIPPED: token recently charged');
+                return;
+            }
+
+            $transaction = $this->determineTransaction();
+            $this->chargeTransaction($transaction);
+            $this->info('END ' . self::class);
+        } finally {
+            if ($tokenLock instanceof ExecutionLock) {
+                $tokenLock->release();
+            }
+            $subscriptionLock->release();
+        }
+    }
+
+    protected function tokenWithinLockInterval(): bool
+    {
+        $tokenId = (int) $this->subscription->id_token;
+        if ($tokenId < 1) {
+            return false;
+        }
+        $hours = (int) config('payments.subscriptions.token_charge_lock_hours', 3);
+        if ($hours < 1) {
+            return false;
+        }
+
+        return PaymentsModels::transactions()->findOneByParams([
+            'where' => [
+                ['id_token = ?', $tokenId],
+                ['status = ?', TransactionActive::NAME],
+                ['created > DATE_SUB(NOW(), INTERVAL ' . $hours . ' HOUR)'],
+            ],
+        ]) instanceof Record;
     }
 
     protected function determineTransaction(): Transaction|Record
