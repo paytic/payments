@@ -1,0 +1,49 @@
+<?php
+
+namespace Paytic\Payments\Tokens\Actions;
+
+use DateTimeImmutable;
+use Paytic\Payments\Models\AbstractModels\Traits\HasAffectedRowsResultTrait;
+use Paytic\Payments\Models\Tokens\Token;
+use Paytic\Payments\Utility\PackageConfig;
+
+class ReserveTokenTransactionLock
+{
+    use HasAffectedRowsResultTrait;
+
+    public function __construct(protected Token $token)
+    {
+    }
+
+    public static function for(Token $token): bool
+    {
+        return (new self($token))->execute();
+    }
+
+    public function execute(): bool
+    {
+        $query = $this->buildQuery();
+        $result = $query->execute();
+        return $this->resultHasRows($result);
+    }
+
+    protected function buildQuery()
+    {
+        $cooldownHours = PackageConfig::tokenTransactionCooldownHours();
+        $cooldownHours = $cooldownHours > 0 ? $cooldownHours : 3;
+
+        $nextAllowedTransactionAt = (new DateTimeImmutable())
+            ->modify(sprintf('+%d hours', $cooldownHours))
+            ->format('Y-m-d H:i:s');
+
+        $query = $this->token->getManager()->newUpdateQuery();
+        $query->data([
+            'next_allowed_transaction_at' => $nextAllowedTransactionAt,
+        ]);
+        $query->where('id = ?', $this->token->id);
+        $query->where('(next_allowed_transaction_at IS NULL OR next_allowed_transaction_at <= NOW())');
+        $query->limit(1);
+
+        return $query;
+    }
+}

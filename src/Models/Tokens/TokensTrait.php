@@ -2,17 +2,13 @@
 
 namespace Paytic\Payments\Models\Tokens;
 
-use DateTimeImmutable;
 use Exception;
 use Nip\Config\Config;
-use Nip\Database\Query\Update;
 use Nip\Records\AbstractModels\Record;
 use Paytic\Omnipay\Common\Models\TokenInterface;
-use Paytic\Payments\Models\AbstractModels\Traits\HasAffectedRowsResultTrait;
 use Paytic\Payments\Models\AbstractModels\HasCustomer\HasCustomerRepository;
 use Paytic\Payments\Models\AbstractModels\HasDatabase\HasDatabaseConnectionTrait;
 use Paytic\Payments\Models\AbstractModels\HasPaymentMethod\HasPaymentMethodRepository;
-use Paytic\Payments\Utility\PackageConfig;
 use Paytic\Payments\Utility\PaymentsModels;
 
 /**
@@ -23,7 +19,6 @@ use Paytic\Payments\Utility\PaymentsModels;
  */
 trait TokensTrait
 {
-    use HasAffectedRowsResultTrait;
     use HasCustomerRepository;
     use HasDatabaseConnectionTrait;
     use HasPaymentMethodRepository;
@@ -92,33 +87,6 @@ trait TokensTrait
         $params['order'][] = ['created', 'desc'];
 
         parent::injectParams($params);
-    }
-
-    public function reserveTransactionLock(Token $token): bool
-    {
-        $query = $this->newReserveTransactionLockQuery($token);
-        $result = $query->execute();
-        return $this->resultHasRows($result);
-    }
-
-    protected function newReserveTransactionLockQuery(Token $token): Update
-    {
-        $cooldownHours = PackageConfig::tokenTransactionCooldownHours();
-        $cooldownHours = $cooldownHours > 0 ? $cooldownHours : 3;
-
-        $nextAllowedTransactionAt = (new DateTimeImmutable())
-            ->modify(sprintf('+%d hours', $cooldownHours))
-            ->format('Y-m-d H:i:s');
-
-        $query = $this->newUpdateQuery();
-        $query->data([
-            'next_allowed_transaction_at' => $nextAllowedTransactionAt,
-        ]);
-        $query->where('id = ?', $token->id);
-        $query->where('(next_allowed_transaction_at IS NULL OR next_allowed_transaction_at <= NOW())');
-        $query->limit(1);
-
-        return $query;
     }
 
     /**

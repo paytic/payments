@@ -7,15 +7,18 @@ namespace Paytic\Payments\Tests\Models\Subscriptions;
 use Mockery;
 use Paytic\Payments\Models\Subscriptions\Subscription;
 use Paytic\Payments\Models\Subscriptions\Subscriptions;
+use Paytic\Payments\Subscriptions\Actions\AcquireSubscriptionProcessingLock;
+use Paytic\Payments\Subscriptions\Actions\ReleaseSubscriptionProcessingLock;
 use Paytic\Payments\Tests\AbstractTestCase;
 
+/**
+ * @deprecated Tests moved to Subscriptions\Actions. Kept for backwards compatibility.
+ */
 class SubscriptionsLockingTest extends AbstractTestCase
 {
     public function testAcquireProcessingLockUpdatesRowWhenAllowed(): void
     {
-        $repository = Mockery::mock(Subscriptions::class)->makePartial()->shouldAllowMockingProtectedMethods();
         $query = Mockery::mock();
-
         $query->shouldReceive('data')->once()->with(Mockery::on(function ($data) {
             return isset($data['processing_locked_until']) && is_string($data['processing_locked_until']);
         }))->andReturnSelf();
@@ -24,29 +27,31 @@ class SubscriptionsLockingTest extends AbstractTestCase
         $query->shouldReceive('limit')->once()->with(1)->andReturnSelf();
         $query->shouldReceive('execute')->once()->andReturn(1);
 
+        $repository = Mockery::mock(Subscriptions::class)->makePartial()->shouldAllowMockingProtectedMethods();
         $repository->shouldReceive('newUpdateQuery')->once()->andReturn($query);
 
-        $subscription = new Subscription();
+        $subscription = Mockery::mock(Subscription::class)->makePartial();
         $subscription->id = 10;
+        $subscription->shouldReceive('getManager')->andReturn($repository);
 
-        self::assertTrue($repository->acquireProcessingLock($subscription));
+        self::assertTrue(AcquireSubscriptionProcessingLock::for($subscription));
     }
 
     public function testReleaseProcessingLockClearsLockField(): void
     {
-        $repository = Mockery::mock(Subscriptions::class)->makePartial()->shouldAllowMockingProtectedMethods();
         $query = Mockery::mock();
-
         $query->shouldReceive('data')->once()->with(['processing_locked_until' => null])->andReturnSelf();
         $query->shouldReceive('where')->once()->with('id = ?', 11)->andReturnSelf();
         $query->shouldReceive('limit')->once()->with(1)->andReturnSelf();
         $query->shouldReceive('execute')->once();
 
+        $repository = Mockery::mock(Subscriptions::class)->makePartial()->shouldAllowMockingProtectedMethods();
         $repository->shouldReceive('newUpdateQuery')->once()->andReturn($query);
 
-        $subscription = new Subscription();
+        $subscription = Mockery::mock(Subscription::class)->makePartial();
         $subscription->id = 11;
+        $subscription->shouldReceive('getManager')->andReturn($repository);
 
-        $repository->releaseProcessingLock($subscription);
+        ReleaseSubscriptionProcessingLock::for($subscription);
     }
 }

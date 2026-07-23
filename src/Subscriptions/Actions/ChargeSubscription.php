@@ -73,7 +73,7 @@ class ChargeSubscription extends ObservableAction
         if (!$this->subscription instanceof Subscription) {
             return true;
         }
-        return $this->subscription->getManager()->acquireProcessingLock($this->subscription);
+        return AcquireSubscriptionProcessingLock::for($this->subscription);
     }
 
     protected function releaseProcessingLock(): void
@@ -81,7 +81,7 @@ class ChargeSubscription extends ObservableAction
         if (!$this->subscription instanceof Subscription) {
             return;
         }
-        $this->subscription->getManager()->releaseProcessingLock($this->subscription);
+        ReleaseSubscriptionProcessingLock::for($this->subscription);
     }
 
     protected function determineTransaction(): Transaction|Record
