@@ -107,7 +107,7 @@ class ChargeSubscription extends ObservableAction
             $this->error('----- INVALID CONFIG: payments.subscriptions.token_charge_lock_hours must be >= 1');
             return false;
         }
-        $threshold = (new DateTimeImmutable())->modify('-' . $hours . ' hours')->format('Y-m-d H:i:s');
+        $threshold = (new DateTimeImmutable())->modify(sprintf('-%d hours', $hours))->format('Y-m-d H:i:s');
 
         return PaymentsModels::transactions()->findOneByParams([
             'where' => [

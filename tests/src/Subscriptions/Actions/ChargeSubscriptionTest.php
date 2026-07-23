@@ -36,14 +36,11 @@ class ChargeSubscriptionTest extends AbstractTestCase
         $subscription = new Subscription();
         $subscription->id_token = 10;
 
-        $action = new class($subscription) extends ChargeSubscription {
-            public function tokenWithinLockIntervalPublic(): bool
-            {
-                return $this->tokenWithinLockInterval();
-            }
-        };
+        $action = new ChargeSubscription($subscription);
+        $reflection = new \ReflectionMethod(ChargeSubscription::class, 'tokenWithinLockInterval');
+        $reflection->setAccessible(true);
 
-        self::assertTrue($action->tokenWithinLockIntervalPublic());
+        self::assertTrue($reflection->invoke($action));
     }
 
     public function testTokenWithinLockIntervalReturnsFalseWithoutToken(): void
@@ -54,13 +51,10 @@ class ChargeSubscriptionTest extends AbstractTestCase
         $subscription = new Subscription();
         $subscription->id_token = 0;
 
-        $action = new class($subscription) extends ChargeSubscription {
-            public function tokenWithinLockIntervalPublic(): bool
-            {
-                return $this->tokenWithinLockInterval();
-            }
-        };
+        $action = new ChargeSubscription($subscription);
+        $reflection = new \ReflectionMethod(ChargeSubscription::class, 'tokenWithinLockInterval');
+        $reflection->setAccessible(true);
 
-        self::assertFalse($action->tokenWithinLockIntervalPublic());
+        self::assertFalse($reflection->invoke($action));
     }
 }

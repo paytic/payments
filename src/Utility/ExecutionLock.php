@@ -25,7 +25,10 @@ class ExecutionLock
         if ($handle === false) {
             return false;
         }
-        @chmod($path, 0600);
+        if (file_exists($path) && chmod($path, 0600) === false) {
+            fclose($handle);
+            return false;
+        }
         if (flock($handle, LOCK_EX | LOCK_NB) === false) {
             fclose($handle);
             return false;
