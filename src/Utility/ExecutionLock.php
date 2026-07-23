@@ -21,7 +21,7 @@ class ExecutionLock
     public function acquire(): bool
     {
         $path = $this->generatePath();
-        $originalUmask = umask(0117);
+        $originalUmask = umask(0177);
         $handle = fopen($path, 'a+');
         umask($originalUmask);
         if ($handle === false) {

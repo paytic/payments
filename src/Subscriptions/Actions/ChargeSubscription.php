@@ -100,8 +100,8 @@ class ChargeSubscription extends ObservableAction
         $configuredHours = config('payments.subscriptions.token_charge_lock_hours', 3);
         $hours = filter_var($configuredHours, FILTER_VALIDATE_INT);
         if ($hours === false || $hours < 1) {
-            $this->error('----- INVALID CONFIG: payments.subscriptions.token_charge_lock_hours must be an integer of 1 or greater');
-            return false;
+            $this->error('----- INVALID CONFIG: payments.subscriptions.token_charge_lock_hours must be an integer of 1 or greater; blocking charge');
+            return true;
         }
         $threshold = (new DateTimeImmutable())->modify(sprintf('-%d hours', $hours))->format('Y-m-d H:i:s');
 
