@@ -98,13 +98,9 @@ class ChargeSubscription extends ObservableAction
             return false;
         }
         $configuredHours = config('payments.subscriptions.token_charge_lock_hours', 3);
-        if (!is_numeric($configuredHours)) {
-            $this->error('----- INVALID CONFIG: payments.subscriptions.token_charge_lock_hours must be numeric');
-            return false;
-        }
-        $hours = (int) $configuredHours;
-        if ($hours < 1) {
-            $this->error('----- INVALID CONFIG: payments.subscriptions.token_charge_lock_hours must be >= 1');
+        $hours = filter_var($configuredHours, FILTER_VALIDATE_INT);
+        if ($hours === false || $hours < 1) {
+            $this->error('----- INVALID CONFIG: payments.subscriptions.token_charge_lock_hours must be a positive integer');
             return false;
         }
         $threshold = (new DateTimeImmutable())->modify(sprintf('-%d hours', $hours))->format('Y-m-d H:i:s');
