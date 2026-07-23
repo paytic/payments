@@ -33,4 +33,14 @@ class PackageConfig extends \ByTIC\PackageBase\Utility\PackageConfig
     {
         return static::instance()->get('database.migrations', false) !== false;
     }
+
+    public static function tokenTransactionCooldownHours(): int
+    {
+        return (int) static::instance()->get('locking.token_transaction_cooldown_hours', 3);
+    }
+
+    public static function subscriptionProcessingLockMinutes(): int
+    {
+        return (int) static::instance()->get('locking.subscription_processing_lock_minutes', 30);
+    }
 }

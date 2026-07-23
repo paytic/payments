@@ -3,9 +3,12 @@
 namespace Paytic\Payments\Models\Subscriptions;
 
 use ByTIC\Models\SmartProperties\Properties\Types\Generic as GenericType;
+use DateTimeImmutable;
 use ByTIC\Models\SmartProperties\RecordsTraits\HasStatus\RecordsTrait;
 use Exception;
 use Nip\Config\Config;
+use Nip\Database\Query\Update;
+use Nip\Database\Result;
 use Nip\Records\Collections\Collection;
 use Paytic\Payments\Models\AbstractModels\HasCustomer\HasCustomerRepository;
 use Paytic\Payments\Models\AbstractModels\HasDatabase\HasDatabaseConnectionTrait;
@@ -14,6 +17,7 @@ use Paytic\Payments\Models\AbstractModels\HasToken\HasTokenRepository;
 use Paytic\Payments\Models\Subscriptions\Filters\FilterManager;
 use Paytic\Payments\Subscriptions\ChargeMethods\Internal;
 use Paytic\Payments\Subscriptions\Statuses\Pending;
+use Paytic\Payments\Utility\PackageConfig;
 use Paytic\Payments\Utility\PaymentsModels;
 
 /**
@@ -40,9 +44,55 @@ trait SubscriptionsTrait
         $query = $this->paramsToQuery();
         $query->where('charge_at IS NOT NULL');
         $query->where('charge_at < NOW()');
+        $query->where('(processing_locked_until IS NULL OR processing_locked_until <= NOW())');
         $query->order(['charge_at', 'ASC']);
         $query->limit($count);
         return $this->findByQuery($query);
+    }
+
+    public function acquireProcessingLock(Subscription $subscription): bool
+    {
+        $query = $this->newAcquireProcessingLockQuery($subscription);
+        $result = $query->execute();
+        return $this->resultHasRows($result);
+    }
+
+    public function releaseProcessingLock(Subscription $subscription): void
+    {
+        $query = $this->newUpdateQuery();
+        $query->data(['processing_locked_until' => null]);
+        $query->where('id = ?', $subscription->id);
+        $query->limit(1);
+        $query->execute();
+    }
+
+    protected function newAcquireProcessingLockQuery(Subscription $subscription): Update
+    {
+        $lockMinutes = PackageConfig::subscriptionProcessingLockMinutes();
+        $lockMinutes = $lockMinutes > 0 ? $lockMinutes : 30;
+
+        $processingLockedUntil = (new DateTimeImmutable())
+            ->modify(sprintf('+%d minutes', $lockMinutes))
+            ->format('Y-m-d H:i:s');
+
+        $query = $this->newUpdateQuery();
+        $query->data([
+            'processing_locked_until' => $processingLockedUntil,
+        ]);
+        $query->where('id = ?', $subscription->id);
+        $query->where('(processing_locked_until IS NULL OR processing_locked_until <= NOW())');
+        $query->limit(1);
+
+        return $query;
+    }
+
+    protected function resultHasRows($result): bool
+    {
+        if ($result instanceof Result) {
+            $rows = $result->numRows();
+            return is_numeric($rows) && (int) $rows > 0;
+        }
+        return is_numeric($result) && (int) $result > 0;
     }
 
     /**

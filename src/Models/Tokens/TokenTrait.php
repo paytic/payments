@@ -18,6 +18,7 @@ use Paytic\Payments\Models\AbstractModels\HasPurchaseParent;
  *
  * @property string $token_id
  * @property string $expiration
+ * @property string $next_allowed_transaction_at
  *
  * @property string $modified
  * @property string $created
@@ -60,6 +61,13 @@ trait TokenTrait
     public function getTokenId(): string
     {
         return $this->token_id;
+    }
+
+    public function bootTokenTrait(): void
+    {
+        if (!$this->hasCast('next_allowed_transaction_at')) {
+            $this->addCast('next_allowed_transaction_at', 'datetime');
+        }
     }
 
     /**

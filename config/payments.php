@@ -46,4 +46,9 @@ return [
         'connection' => 'main',
         'migrations' => true,
     ],
+
+    'locking' => [
+        'token_transaction_cooldown_hours' => 3,
+        'subscription_processing_lock_minutes' => 30,
+    ],
 ];
