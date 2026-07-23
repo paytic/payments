@@ -44,7 +44,7 @@ class SubscriptionProcessingLock
     protected function buildAcquireQuery()
     {
         $lockMinutes = PackageConfig::subscriptionProcessingLockMinutes();
-        $lockMinutes = $lockMinutes > 0 ? $lockMinutes : 30;
+        $lockMinutes = $lockMinutes > 0 ? $lockMinutes : 1440;
 
         $processingLockedUntil = (new DateTimeImmutable())
             ->modify(sprintf('+%d minutes', $lockMinutes))

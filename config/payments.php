@@ -48,7 +48,7 @@ return [
     ],
 
     'locking' => [
-        'token_transaction_cooldown_hours' => 3,
-        'subscription_processing_lock_minutes' => 30,
+        'token_transaction_cooldown_minutes' => 180,
+        'subscription_processing_lock_minutes' => 1440,
     ],
 ];

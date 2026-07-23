@@ -29,11 +29,11 @@ class TokenTransactionLock
 
     protected function buildReserveQuery()
     {
-        $cooldownHours = PackageConfig::tokenTransactionCooldownHours();
-        $cooldownHours = $cooldownHours > 0 ? $cooldownHours : 3;
+        $cooldownMinutes = PackageConfig::tokenTransactionCooldownMinutes();
+        $cooldownMinutes = $cooldownMinutes > 0 ? $cooldownMinutes : 180;
 
         $nextAllowedTransactionAt = (new DateTimeImmutable())
-            ->modify(sprintf('+%d hours', $cooldownHours))
+            ->modify(sprintf('+%d minutes', $cooldownMinutes))
             ->format('Y-m-d H:i:s');
 
         $query = $this->token->getManager()->newUpdateQuery();
