@@ -2,25 +2,32 @@
 
 namespace Paytic\Payments\Subscriptions\Actions;
 
+use Bytic\Actions\ObservableAction;
 use DateTimeImmutable;
+use Paytic\CommonObjects\Subscription\SubscriptionInterface;
 use Paytic\Payments\Models\AbstractModels\Traits\HasAffectedRowsResultTrait;
-use Paytic\Payments\Models\Subscriptions\Subscription;
 use Paytic\Payments\Utility\PackageConfig;
 
-class SubscriptionProcessingLock
+class SubscriptionProcessingLock extends ObservableAction
 {
     use HasAffectedRowsResultTrait;
 
-    public function __construct(protected Subscription $subscription)
+    protected SubscriptionInterface $subscription;
+
+    /**
+     * @param SubscriptionInterface $subscription
+     */
+    public function __construct(SubscriptionInterface $subscription)
     {
+        $this->subscription = $subscription;
     }
 
-    public static function acquire(Subscription $subscription): bool
+    public static function acquire(SubscriptionInterface $subscription): bool
     {
         return (new self($subscription))->executeAcquire();
     }
 
-    public static function release(Subscription $subscription): void
+    public static function release(SubscriptionInterface $subscription): void
     {
         (new self($subscription))->executeRelease();
     }

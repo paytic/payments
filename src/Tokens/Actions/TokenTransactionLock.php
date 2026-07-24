@@ -2,17 +2,21 @@
 
 namespace Paytic\Payments\Tokens\Actions;
 
+use Bytic\Actions\ObservableAction;
 use DateTimeImmutable;
 use Paytic\Payments\Models\AbstractModels\Traits\HasAffectedRowsResultTrait;
 use Paytic\Payments\Models\Tokens\Token;
 use Paytic\Payments\Utility\PackageConfig;
 
-class TokenTransactionLock
+class TokenTransactionLock extends ObservableAction
 {
     use HasAffectedRowsResultTrait;
 
-    public function __construct(protected Token $token)
+    protected Token $token;
+
+    public function __construct(Token $token)
     {
+        $this->token = $token;
     }
 
     public static function reserve(Token $token): bool

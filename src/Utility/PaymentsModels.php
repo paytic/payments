@@ -3,6 +3,7 @@
 namespace Paytic\Payments\Utility;
 
 use ByTIC\PackageBase\Utility\ModelFinder;
+use Exception;
 use Nip\Records\AbstractModels\RecordManager;
 use Paytic\Payments\MethodLinks\Models\PaymentMethodLinks;
 use Paytic\Payments\Models\Locations\Locations;
@@ -41,6 +42,20 @@ class PaymentsModels extends ModelFinder
     }
 
     /**
+     * @return mixed|string
+     * @throws Exception
+     */
+    public static function purchasesTable(): string
+    {
+        return static::getTable(self::PURCHASES, Purchases::TABLE);
+    }
+
+    public static function purchasesClass(): string
+    {
+        return static::getModelsClass(self::PURCHASES, Purchases::class);
+    }
+
+    /**
      * @return PaymentMethods
      */
     public static function methods(): RecordManager
@@ -53,6 +68,14 @@ class PaymentsModels extends ModelFinder
         return static::getModelsClass(self::METHODS, PaymentMethods::class);
     }
 
+    /**
+     * @throws Exception
+     */
+    public static function methodsTable(): string
+    {
+        return static::getTable(self::METHODS, PaymentMethods::TABLE);
+    }
+
     public static function methodLinks(): RecordManager
     {
         return static::getModels(self::METHOD_LINKS, PaymentMethodLinks::class);
@@ -61,6 +84,11 @@ class PaymentsModels extends ModelFinder
     public static function methodLinksClass(): string
     {
         return static::getModelsClass(self::METHOD_LINKS, PaymentMethodLinks::class);
+    }
+
+    public static function methodLinksTable(): string
+    {
+        return static::getTable(self::METHOD_LINKS, PaymentMethodLinks::TABLE);
     }
 
     /**
@@ -76,6 +104,11 @@ class PaymentsModels extends ModelFinder
         return static::getModelsClass(self::SESSIONS, PurchaseSessions::class);
     }
 
+    public static function sessionsTable(): string
+    {
+        return static::getTable(self::SESSIONS, PurchaseSessions::TABLE);
+    }
+
     /**
      * @return Transactions
      */
@@ -89,12 +122,27 @@ class PaymentsModels extends ModelFinder
         return static::getModelsClass(self::TRANSACTIONS, Transactions::class);
     }
 
+    public static function transactionsTable(): string
+    {
+        return static::getTable(self::TRANSACTIONS, Transactions::TABLE);
+    }
+
     /**
      * @return Tokens
      */
     public static function tokens(): RecordManager
     {
         return static::getModels(self::TOKENS, Tokens::class);
+    }
+
+    public static function tokensClass(): string
+    {
+        return static::getModelsClass(self::TOKENS, Tokens::class);
+    }
+
+    public static function tokensTable(): string
+    {
+        return static::getTable(self::TOKENS, Tokens::TABLE);
     }
 
     /**
@@ -110,12 +158,27 @@ class PaymentsModels extends ModelFinder
         return static::getModelsClass(self::SUBSCRIPTIONS, Subscriptions::class);
     }
 
+    public static function subscriptionsTable(): string
+    {
+        return static::getTable(self::SUBSCRIPTIONS, Subscriptions::TABLE);
+    }
+
     /**
      * @return Locations
      */
     public static function locations(): RecordManager
     {
         return static::getModels(self::LOCATIONS, Locations::class);
+    }
+
+    public static function locationsClass(): string
+    {
+        return static::getModelsClass(self::LOCATIONS, Locations::class);
+    }
+
+    public static function locationsTable(): string
+    {
+        return static::getTable(self::LOCATIONS, Locations::TABLE);
     }
 
     protected static function packageName(): string
