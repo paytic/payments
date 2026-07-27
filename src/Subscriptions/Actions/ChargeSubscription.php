@@ -46,7 +46,7 @@ class ChargeSubscription extends ObservableAction
         $this->info('--ID:' . $this->subscription->id);
 
         if ($this->acquireProcessingLock() !== true) {
-            $this->info('----- SUBSCRIPTION IS PROCESSING: ' . $this->subscription->id);
+            $this->info('----- SUBSCRIPTION LOCK NOT ACQUIRED: ' . $this->subscription->id);
             return;
         }
 
