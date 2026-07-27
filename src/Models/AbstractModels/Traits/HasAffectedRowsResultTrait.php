@@ -12,7 +12,7 @@ trait HasAffectedRowsResultTrait
     protected function resultHasRows($result): bool
     {
         if ($result instanceof Result) {
-            $rows = $result->numRows();
+            $rows = $result->getAdapter()->affectedRows();
             return is_numeric($rows) && (int) $rows > 0;
         }
         return is_numeric($result) && (int) $result > 0;
