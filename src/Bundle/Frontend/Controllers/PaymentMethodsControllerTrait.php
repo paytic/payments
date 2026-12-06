@@ -6,6 +6,7 @@ use Omnipay\Common\Message\AbstractResponse;
 use Paytic\Payments\Actions\Purchases\ChargePurchaseWithToken;
 use Paytic\Payments\Exception\InvalidArgumentException;
 use Paytic\Payments\Tokens\Actions\AvailableTokensForPurchase;
+use Paytic\Payments\Utility\PaymentsModels;
 
 trait PaymentMethodsControllerTrait
 {
@@ -26,6 +27,11 @@ trait PaymentMethodsControllerTrait
 
     protected function chargePurchaseWithToken($purchase, int $tokenId): AbstractResponse
     {
+        $transaction = PaymentsModels::transactions()->findForPurchase($purchase);
+        if ((string)$purchase->status === 'active' || ($transaction && $transaction->isStatusActive())) {
+            throw new InvalidArgumentException('Purchase has already been charged');
+        }
+
         $methods = $this->getAvailablePaymentMethods($purchase);
         foreach (AvailableTokensForPurchase::for($purchase, $methods) as $token) {
             if ((int)$token->id === $tokenId) {
