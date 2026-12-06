@@ -53,6 +53,9 @@ trait TokenTrait
 
     public function getMaskedTokenId(): string
     {
+        if (strlen($this->token_id) <= 8) {
+            return '***';
+        }
         return substr($this->token_id, 0, 4)
             . '***'
             . substr($this->token_id, -4);

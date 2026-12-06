@@ -39,6 +39,7 @@ class ChargeWithToken
 
     protected function execute(): AbstractResponse
     {
+        $this->determineGateway();
         $this->reserveTokenForTransaction();
         $response = $this->sendRequest();
         $this->processResponse($response);
@@ -65,10 +66,28 @@ class ChargeWithToken
         $gateway = $this->determineGateway();
         $parameters = $this->determineParameters();
 
-        $request = $gateway->purchaseWithToken($parameters);
+        if (method_exists($gateway, 'purchaseWithToken')) {
+            $request = $gateway->purchaseWithToken($parameters);
+        } else {
+            unset($parameters['card'], $parameters['token']);
+            $parameters['cardReference'] = $this->transaction->getToken()->getTokenId();
+            $request = $gateway->purchase($parameters);
+        }
         /** @var AbstractResponse $response */
         $response = $request->send();
-        $response->processModel();
+        if (method_exists($response, 'processModel')) {
+            $response->processModel();
+        } else {
+            $status = $response->isSuccessful() ? 'active'
+                : ($response->isCancelled() ? 'canceled'
+                    : (($response->isRedirect() || $response->isPending()) ? 'pending' : 'error'));
+            if ($status === 'active') {
+                $this->purchase->received = date('Y-m-d H:i:s');
+            }
+            if ((string)$this->purchase->status !== 'active' || $status !== 'error') {
+                $this->purchase->updateStatus($status);
+            }
+        }
 
         return $response;
     }
@@ -80,10 +99,7 @@ class ChargeWithToken
         $action->process();
     }
 
-    /**
-     * @return bool|AbstractGateway|null
-     */
-    protected function determineGateway(): bool|AbstractGateway|null
+    protected function determineGateway(): AbstractGateway
     {
         $method = $this->transaction->getPaymentMethod();
         if (!is_object($method)) {
@@ -91,7 +107,10 @@ class ChargeWithToken
         }
         $gateway = $method->getGateway();
 
-        if (!method_exists($gateway, 'purchaseWithToken')) {
+        if (!$gateway instanceof AbstractGateway) {
+            throw new InvalidArgumentException("No gateway found for Transaction ID: " . $this->transaction->id);
+        }
+        if (!method_exists($gateway, 'purchaseWithToken') && !$gateway->supportsPurchase()) {
             throw RequestNotSupportedException::create('purchaseWithToken', $gateway);
         }
         return $gateway;
