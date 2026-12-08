@@ -3,13 +3,12 @@
 namespace Paytic\Payments\Gateways;
 
 use Exception;
-use Omnipay\Common\Message\ResponseInterface;
-use Paytic\Payments\Gateways\Providers\AbstractGateway\Traits\DetectFromHttpRequestTrait;
-use Paytic\Payments\Gateways\Providers\AbstractGateway\Traits\GatewayTrait;
-use Paytic\Payments\Legacy\Gateways\Manager\Traits\StaticCallsTrait;
+use Nip\Http\Request\PsrRequest;
 use Nip\Records\AbstractModels\RecordManager;
 use Omnipay\Common\Message\AbstractRequest;
 use Omnipay\Common\Message\AbstractResponse;
+use Omnipay\Common\Message\ResponseInterface;
+use Paytic\Payments\Gateways\Providers\AbstractGateway\Traits\DetectFromHttpRequestTrait;
 use Symfony\Component\HttpFoundation\Request as HttpRequest;
 
 /**
@@ -48,6 +47,7 @@ class Manager
      */
     public static function detectItemFromHttpRequest($modelManager, $callback = null, $httpRequest = null)
     {
+        $httpRequest = $httpRequest instanceof PsrRequest ? $httpRequest->getSymfonyRequest() : $httpRequest;
         /** @noinspection PhpUnhandledExceptionInspection */
         $request = self::getRequestFromHttpRequest($modelManager, $callback, $httpRequest);
         if (!is_subclass_of($request, AbstractRequest::class)) {
