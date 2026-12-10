@@ -12,7 +12,7 @@
   ],
   "homepage": "https://github.com/paytic/payments",
   "require": {
-    "php": "^8.2",
+    "php": "^8.1",
     "ext-zlib": "*",
     "bytic/event-discovery": "^0.9 || ^1.0 || ^2.0",
     "bytic/event-dispatcher": "^0.9 || ^1.0 || ^2.0",
@@ -30,7 +30,7 @@
     "paytic/common-objects": "^1.0.8",
     "php-http/httplug": "^1.0 || ^2.0",
     "psr/http-client": "^1.0 || ^2.0",
-    "symfony/var-dumper": "^5.2 || ^6.0 || ^7.0"
+    "symfony/var-dumper": "^6.0 || ^7.0 || ^8.0"
   },
   "require-dev": {
     "bytic/admin-base": "^1.0",
@@ -42,7 +42,7 @@
     "bytic/phpqatools": "^1.0",
     "paytic/payments-gateways": "^1.0",
     "paytic/payments-tests": "^1.0",
-    "symfony/http-client": "^5.0 || ^6.0"
+    "symfony/http-client": "^6.0 || ^7.0 || ^8.0"
   },
   "suggest": {
     "bytic/facebook-pixel": "^1.0",

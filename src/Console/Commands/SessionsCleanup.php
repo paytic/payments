@@ -16,7 +16,7 @@ class SessionsCleanup extends Command
 {
     public const NAME = 'payments:sessions:cleanup';
 
-    protected function configure()
+    protected function configure(): void
     {
         parent::configure();
         $this->setName(static::NAME);

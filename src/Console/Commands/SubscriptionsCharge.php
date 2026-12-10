@@ -18,7 +18,7 @@ class SubscriptionsCharge extends Command
 {
     public const NAME = 'payments:subscriptions:charge';
 
-    protected function configure()
+    protected function configure(): void
     {
         parent::configure();
         $this->setName(static::NAME);
