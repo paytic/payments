@@ -36,7 +36,7 @@ $i = 1;
             </td>
             <td>
                 <?php if ($paymentMethod) { ?>
-                    <?= $paymentMethod->getName(); ?>
+                    <?= htmlspecialchars((string) $paymentMethod->getName(), ENT_QUOTES, 'UTF-8', false) ?>
                 <?php } else { ?>
                     ---
                 <?php } ?>
@@ -50,7 +50,7 @@ $i = 1;
             <td>
                 <div class="font-monospace bg-light">
                     <i class="fas fa-credit-card"></i>
-                    <?= $item->card; ?>
+                    <?= htmlspecialchars((string) $item->card, ENT_QUOTES, 'UTF-8', false) ?>
                 </div>
             </td>
             <td><?= $item->created; ?></td>

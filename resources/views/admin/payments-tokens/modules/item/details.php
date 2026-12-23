@@ -18,7 +18,7 @@ $item ??= $this->item;
         </td>
         <td class="value">
             <a href="<?= $item->getURL(); ?>">
-                <?= $item->getName(); ?>
+                <?= htmlspecialchars((string) $item->getName(), ENT_QUOTES, 'UTF-8', false) ?>
             </a>
         </td>
     </tr>

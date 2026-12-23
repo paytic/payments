@@ -43,6 +43,10 @@ class CurrencyTraitTest extends AbstractTest
                 '<span class="price" content="200.744"><span class="money-int">200</span><sup class="money-decimal">.74</sup> <span class="money-currency">lei</span></span>'
             ],
             [
+                '1.999',
+                '<span class="price" content="1.999"><span class="money-int">2</span><sup class="money-decimal">.00</sup> <span class="money-currency">lei</span></span>'
+            ],
+            [
                 '200',
                 '<span class="price" content="200"><span class="money-int">200</span><sup class="money-decimal">.00</sup> <span class="money-currency">lei</span></span>'
             ],

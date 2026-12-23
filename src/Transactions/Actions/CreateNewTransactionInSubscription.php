@@ -43,7 +43,11 @@ class CreateNewTransactionInSubscription
         $transaction = PaymentsModels::transactions()->findOrCreateForPurchase($purchase);
 
         $transaction->populateFromSubscription($this->subscription);
-        $transaction->populateFromToken($this->subscription->getToken());
+        $token = $this->subscription->getToken();
+        if (is_object($token)) {
+            // without a token the charge itself fails and is counted as a failed attempt
+            $transaction->populateFromToken($token);
+        }
         $transaction->setSourceType(TokenCard::NAME);
         $transaction->update();
 
@@ -57,9 +61,12 @@ class CreateNewTransactionInSubscription
     {
         $lastTransaction = $this->subscription->getLastTransaction();
         if (!is_object($lastTransaction)) {
-            throw new InvalidArgumentException("Subscription has not last transaction");
+            throw new InvalidArgumentException("Subscription has no last transaction");
         }
         $lastPurchase = $lastTransaction->getPurchase();
+        if (!is_object($lastPurchase)) {
+            throw new InvalidArgumentException("Last transaction of the subscription has no purchase");
+        }
 
         $newPurchase = DuplicatePurchase::fromSibling($lastPurchase, ['status' => 'pending']);
         return $newPurchase;

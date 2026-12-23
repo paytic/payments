@@ -42,13 +42,13 @@ $items = $items ?? $this->transactions;
                     </a>
                 <?php } ?>
                 <a href="<?= $purchase->getURL(); ?>" title="" class="form-link">
-                    <?= $purchase->getName(); ?>
+                    <?= htmlspecialchars((string) $purchase->getName(), ENT_QUOTES, 'UTF-8', false) ?>
                 </a>
             </td>
             <td>
                 <?php if ($paymentMethod) { ?>
                     <a href="<?= $paymentMethod->getURL(); ?>" title="">
-                        <?= $paymentMethod->getName(); ?>
+                        <?= htmlspecialchars((string) $paymentMethod->getName(), ENT_QUOTES, 'UTF-8', false) ?>
                     </a>
                 <?php } else { ?>
                     ---
@@ -60,13 +60,13 @@ $items = $items ?? $this->transactions;
             <td>
                 <?= $item->getStatus()->getLabelHTML(); ?>
                 <code class="d-block">
-                    <?= $item->getStatusMessage(); ?>
+                    <?= htmlspecialchars((string) $item->getStatusMessage(), ENT_QUOTES, 'UTF-8', false) ?>
                 </code>
             </td>
             <td>
                 <div class="font-monospace bg-light">
                     <i class="fas fa-credit-card"></i>
-                    <?= $item->card; ?>
+                    <?= htmlspecialchars((string) $item->card, ENT_QUOTES, 'UTF-8', false) ?>
                 </div>
             </td>
             <td><?= $item->created; ?></td>

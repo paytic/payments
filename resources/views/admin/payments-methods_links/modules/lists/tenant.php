@@ -36,7 +36,7 @@ $methodLinksRepository = PaymentsModels::methodLinks();
                     <td>
                         <a href="<?= $method->getURL(); ?>" target="_blank">
                             <strong>
-                                <?= $method->getName('internal'); ?>
+                                <?= htmlspecialchars((string) $method->getName('internal'), ENT_QUOTES, 'UTF-8', false) ?>
                             </strong>
                         </a>
                     </td>
@@ -85,7 +85,7 @@ $methodLinksRepository = PaymentsModels::methodLinks();
                         <label><?= translator()->trans('notes'); ?></label>
                         <textarea name="methods[<?= $methodLink->id; ?>][notes]"
                                   style="width: 100%"
-                        ><?= $methodLink->getNotes(); ?></textarea>
+                        ><?= htmlspecialchars((string) $methodLink->getNotes(), ENT_QUOTES, 'UTF-8') ?></textarea>
                     </td>
                     <td>
                         <a href="<?= $methodLink->compileURL('delete'); ?>"

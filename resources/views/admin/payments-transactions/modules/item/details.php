@@ -23,7 +23,7 @@ $token = $item->getToken();
         <td>
             <?php if ($method) : ?>
                 <a href="<?= $method->getURL(); ?>">
-                    <?= $method->getName(); ?>
+                    <?= htmlspecialchars((string) $method->getName(), ENT_QUOTES, 'UTF-8', false) ?>
                 </a>
             <?php else: ?>
                 ---
@@ -37,7 +37,7 @@ $token = $item->getToken();
         <td>
             <?php if ($token) : ?>
                 <a href="<?= $token->getURL(); ?>">
-                    <?= $token->getName(); ?>
+                    <?= htmlspecialchars((string) $token->getName(), ENT_QUOTES, 'UTF-8', false) ?>
                 </a>
                 <br/>
                 EXP: <?= $token->expiration; ?>

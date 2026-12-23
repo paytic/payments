@@ -32,7 +32,7 @@ trait MagicMessagesTrait
     {
         if (in_array($name, $this->requestsMethods)) {
             $name = ucfirst($name) . 'Request';
-            return $this->createNamespacedRequest($name, $arguments);
+            return $this->createNamespacedRequest($name, $arguments[0] ?? []);
         }
         throw new BadMethodCallException("Invalid method $name");
     }

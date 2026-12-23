@@ -58,7 +58,9 @@ trait PurchaseConfirmActionsTrait
         /** @var IsPurchasableModelTrait $model */
         $model = $response->getModel();
 
-        UpdatePaymentModelsFromResponse::createFor($response, $model, 'confirm')->process();
+        if (is_object($model)) {
+            UpdatePaymentModelsFromResponse::createFor($response, $model, 'confirm')->process();
+        }
 
         $this->confirmProcessResponseTitle($response, $model);
         $this->confirmProcessResponseMessage($response, $model);

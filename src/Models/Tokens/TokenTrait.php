@@ -53,7 +53,7 @@ trait TokenTrait
 
     public function getMaskedTokenId(): string
     {
-        if (strlen($this->token_id) <= 8) {
+        if (strlen($this->getTokenId()) <= 8) {
             return '***';
         }
         return substr($this->token_id, 0, 4)
@@ -63,7 +63,7 @@ trait TokenTrait
 
     public function getTokenId(): string
     {
-        return $this->token_id;
+        return (string) $this->token_id;
     }
 
     public function bootTokenTrait(): void

@@ -13,11 +13,11 @@ $itemMetadata = $item->getMetadataObject();
             Cancellation
         </td>
         <td>
-            Trigger: <?= $itemMetadata->getCancellationTrigger() ?>
+            Trigger: <?= htmlspecialchars((string) $itemMetadata->getCancellationTrigger(), ENT_QUOTES, 'UTF-8', false) ?>
             <br/>
-            Reasons: <?= implode(', ', $itemMetadata->getCancellationReasonsArray()) ?>
+            Reasons: <?= htmlspecialchars((string) implode(', ', $itemMetadata->getCancellationReasonsArray()), ENT_QUOTES, 'UTF-8', false) ?>
             <br/>
-            Comment: <?= $itemMetadata->getCancellationComment() ?>
+            Comment: <?= htmlspecialchars((string) $itemMetadata->getCancellationComment(), ENT_QUOTES, 'UTF-8', false) ?>
         </td>
     </tr>
     </tbody>

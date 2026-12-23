@@ -22,6 +22,7 @@ use Paytic\Payments\Utility\PaymentsModels;
  *
  * @method void flashRedirect(string $message, string $redirectUrl, string $type, string $flashName)
  * @method void redirect(string $url)
+ * @method void dispatchNotFoundResponse()
  * @method checkForeignModelFromRequest(string $modelName, array $keys)
  */
 trait MethodLinksControllerTrait
@@ -72,10 +73,8 @@ trait MethodLinksControllerTrait
         }
         foreach ($methodsPost as $id => $data) {
             $method = $methodLinks->get($id);
-            if ($method) {
-                $field = 'notes';
-                $value = $data[$field];
-                $method->{$field} = $value;
+            if ($method && is_string($data['notes'] ?? null)) {
+                $method->notes = $data['notes'];
             }
         }
         $methodLinks->save();
@@ -110,7 +109,11 @@ trait MethodLinksControllerTrait
     {
         $tenant = $this->getPaymentTenantFromRequest();
 
-        $paymentMethod = PaymentsModels::methods()->findOne($this->getRequest()->get('id_payment_method'));
+        $paymentMethod = $this->findAvailablePaymentMethod($this->getRequest()->get('id_payment_method'));
+        if (!is_object($tenant) || !is_object($paymentMethod)) {
+            $this->dispatchNotFoundResponse();
+            return;
+        }
 
         AddPaymentMethodLinksForTenant::for($tenant)
             ->withPaymentMethod($paymentMethod)
@@ -119,6 +122,21 @@ trait MethodLinksControllerTrait
         $redirectUrl = $this->getRequest()->headers->get('referer');
 
         $this->redirect($redirectUrl);
+    }
+
+    /**
+     * Only the methods offered by the tenant() page can be linked.
+     */
+    private function findAvailablePaymentMethod($id)
+    {
+        $methods = FindPaymentMethodsForTenant::for($this->getPaymentTenant())->fetch();
+        foreach ($methods as $method) {
+            if ((string) $method->id === (string) $id) {
+                return $method;
+            }
+        }
+
+        return null;
     }
 
     public function activate(): void

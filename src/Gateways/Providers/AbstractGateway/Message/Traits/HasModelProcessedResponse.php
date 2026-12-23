@@ -92,7 +92,7 @@ trait HasModelProcessedResponse
      */
     public function getTransactionDate()
     {
-        if (is_callable('parent::getTransactionDate')) {
+        if (method_exists((string) get_parent_class(self::class), 'getTransactionDate')) {
             /** @noinspection PhpUndefinedMethodInspection @phpstan-ignore-next-line */
             return parent::getTransactionDate();
         }

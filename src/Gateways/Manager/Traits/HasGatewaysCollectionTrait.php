@@ -2,6 +2,7 @@
 
 namespace Paytic\Payments\Gateways\Manager\Traits;
 
+use Paytic\Payments\Exception\InvalidArgumentException;
 use Paytic\Payments\Gateways\GatewaysCollection;
 use Paytic\Payments\Gateways\Providers\AbstractGateway\Traits\GatewayTrait;
 use Nip\Container\Container;
@@ -28,7 +29,12 @@ trait HasGatewaysCollectionTrait
      */
     public static function gateway($name): AbstractGateway
     {
-        return self::instance()->getCollection()->get($name);
+        $gateway = self::instance()->getCollection()->get($name);
+        if (!$gateway instanceof AbstractGateway) {
+            throw new InvalidArgumentException("Invalid gateway name [{$name}]");
+        }
+
+        return $gateway;
     }
 
 

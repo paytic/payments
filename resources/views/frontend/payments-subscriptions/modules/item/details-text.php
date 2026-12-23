@@ -13,7 +13,7 @@ $item = $this->item;
 
 /** @var Transaction $lastTransaction */
 $lastTransaction = $this->lastTransaction;
-$amountHtml = $lastTransaction->getAmountMoney()->formatByHtml();
+$amountHtml = is_object($lastTransaction) ? $lastTransaction->getAmountMoney()->formatByHtml() : '';
 ?>
 <?= $item->getStatusObject()->getLabelHTML(); ?>
 <p class="fs-3">

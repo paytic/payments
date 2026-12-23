@@ -40,7 +40,7 @@ class SubscriptionUrls extends Action
 
     public function reactivateUrl()
     {
-        return $this->signedUrl(' reactivate');
+        return $this->signedUrl('reactivate');
     }
 
     public function canceledUrl()

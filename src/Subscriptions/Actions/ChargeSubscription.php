@@ -50,9 +50,9 @@ class ChargeSubscription extends ObservableAction
             return;
         }
 
-        PaymentsEvents::dispatch(SubscriptionChargeStartAttempt::class, $this->subscription);
-
         try {
+            PaymentsEvents::dispatch(SubscriptionChargeStartAttempt::class, $this->subscription);
+
             try {
                 $this->subscription->guardIsChargeable();
             } catch (SubscriptionNotChargeable $exception) {
@@ -116,6 +116,7 @@ class ChargeSubscription extends ObservableAction
         try {
             ChargeWithToken::process($transaction);
         } catch (Exception $exception) {
+            $this->error('----- CHARGE FAILED: ' . $exception->getMessage());
             return false;
         }
 

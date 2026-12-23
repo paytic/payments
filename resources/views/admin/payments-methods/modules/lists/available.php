@@ -24,7 +24,7 @@ $tenant = $this->payment_link_tenant;
                         <?= $existingLink ? 'disabled' : ''; ?>
                         style="text-align: center;">
                     <i class="fas fa-plus-circle"></i>
-                    <?= $method->getName('internal'); ?>
+                    <?= htmlspecialchars((string) $method->getName('internal'), ENT_QUOTES, 'UTF-8', false) ?>
                 </button>
             </form>
         <?php } ?>

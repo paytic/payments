@@ -3,6 +3,7 @@
 namespace Paytic\Payments\Bundle\Admin\Controllers;
 
 use ByTIC\Controllers\Behaviors\HasStatus;
+use Paytic\Payments\Exception\InvalidArgumentException;
 use Paytic\Payments\Models\Transactions\Transaction;
 use Paytic\Payments\Transactions\Actions\ChargeWithToken;
 use Paytic\Payments\Utility\PaymentsModels;
@@ -42,9 +43,25 @@ trait TransactionsControllerTrait
     {
         $transaction = $this->getModelFromRequest();
 
-        $response = ChargeWithToken::process($transaction);
-        var_dump($response);
-        exit;
+        $url = $transaction->compileURL('view');
+        if ($transaction->isStatusActive()) {
+            $this->flashRedirect('Transaction has already been charged', $url, 'error');
+            return;
+        }
+
+        try {
+            ChargeWithToken::process($transaction);
+        } catch (InvalidArgumentException $exception) {
+            $this->flashRedirect($exception->getMessage(), $url, 'error');
+            return;
+        }
+
+        $charged = $transaction->isStatusActive();
+        $this->flashRedirect(
+            'Retried transaction, new status: ' . $transaction->status,
+            $url,
+            $charged ? 'success' : 'error'
+        );
     }
 
     protected function generateModelName(): string

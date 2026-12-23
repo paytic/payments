@@ -8,8 +8,6 @@ use Paytic\Payments\Utility\PaymentsModels;
 /** @var Subscription $item */
 $item = $this->item;
 
-$transaction = $item->getLastTransaction() ?? reset($this->transactions);
-$amountHtml = $transaction->getAmountMoney()->formatByHtml();
 $actionUrls = SubscriptionUrls::for($item);
 ?>
 
