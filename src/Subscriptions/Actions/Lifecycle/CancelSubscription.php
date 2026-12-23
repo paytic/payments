@@ -20,11 +20,8 @@ class CancelSubscription extends AbstractAction
     {
         $subscription = $this->getSubject();
 
-        $subscription->charge_attempts = 0;
-        $subscription->charge_at = null;
         $subscription->cancel_at = Date::now()->toDateTimeString();
-        $subscription->setStatus(SubscriptionStatusInterface::CANCELED);
-        $subscription->update();
+        $this->stopChargingWithStatus($subscription, SubscriptionStatusInterface::CANCELED);
 
         $this->triggerEvent(SubscriptionCanceled::class);
     }

@@ -16,9 +16,6 @@ class DeactivateSubscription extends AbstractAction
     {
         $subscription = $this->getSubject();
 
-        $subscription->charge_attempts = 0;
-        $subscription->charge_at = null;
-        $subscription->setStatus(SubscriptionStatusInterface::DEACTIVATED);
-        $subscription->update();
+        $this->stopChargingWithStatus($subscription, SubscriptionStatusInterface::DEACTIVATED);
     }
 }

@@ -87,19 +87,20 @@ class OnTransactionNotification
      */
     protected function handleActive(): void
     {
-        if ($this->transaction->isStatusActive()) {
-            ChargedSuccessfully::handle($this->subscription, $this->transaction);
-        }
+        $this->registerCharge();
     }
 
     protected function handlePastdue()
     {
-        if ($this->transaction->isStatusActive()) {
-            ChargedSuccessfully::handle($this->subscription, $this->transaction);
-        }
+        $this->registerCharge();
     }
 
     protected function handleUnpaid()
+    {
+        $this->registerCharge();
+    }
+
+    private function registerCharge(): void
     {
         if ($this->transaction->isStatusActive()) {
             ChargedSuccessfully::handle($this->subscription, $this->transaction);

@@ -115,16 +115,16 @@ trait SubscriptionsControllerTrait
     protected function changeSmartPropertyValueUpdate($definitionName, $item, $value)
     {
         if (strtolower($definitionName) === 'status') {
-            if ($value === Active::NAME) {
-            } elseif ($value === Canceled::NAME) {
-                CancelSubscription::for($item)->handle();
-                return;
-            } elseif ($value == Deactivated::NAME) {
-                DeactivateSubscription::for($item)->handle();
-                return;
-            } elseif ($value == Unpaid::NAME) {
-                MarkUnpaidSubscription::for($item)->handle();
-                return;
+            switch ($value) {
+                case Canceled::NAME:
+                    CancelSubscription::for($item)->handle();
+                    return;
+                case Deactivated::NAME:
+                    DeactivateSubscription::for($item)->handle();
+                    return;
+                case Unpaid::NAME:
+                    MarkUnpaidSubscription::for($item)->handle();
+                    return;
             }
         }
         $this->changeSmartPropertyValueUpdateTrait($definitionName, $item, $value);

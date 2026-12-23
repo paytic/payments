@@ -8,6 +8,10 @@ use Paytic\Payments\Actions\GatewayNotifications\UpdatePaymentModelsFromResponse
 use Paytic\Payments\Exception\InvalidArgumentException;
 use Paytic\Payments\Exception\RequestNotSupportedException;
 use Paytic\Payments\Models\Tokens\Token;
+use Paytic\Payments\Models\Transactions\Statuses\Active;
+use Paytic\Payments\Models\Transactions\Statuses\Canceled;
+use Paytic\Payments\Models\Transactions\Statuses\Error;
+use Paytic\Payments\Models\Transactions\Statuses\Pending;
 use Paytic\Payments\Models\Transactions\Transaction;
 use Paytic\Payments\Tokens\Actions\TokenTransactionLock;
 
@@ -78,18 +82,37 @@ class ChargeWithToken
         if (method_exists($response, 'processModel')) {
             $response->processModel();
         } else {
-            $status = $response->isSuccessful() ? 'active'
-                : ($response->isCancelled() ? 'canceled'
-                    : (($response->isRedirect() || $response->isPending()) ? 'pending' : 'error'));
-            if ($status === 'active') {
-                $this->purchase->received = date('Y-m-d H:i:s');
-            }
-            if ((string)$this->purchase->status !== 'active' || $status !== 'error') {
-                $this->purchase->updateStatus($status);
-            }
+            $this->updatePurchaseStatus($this->statusFromResponse($response));
         }
 
         return $response;
+    }
+
+    private function statusFromResponse(AbstractResponse $response): string
+    {
+        if ($response->isSuccessful()) {
+            return Active::NAME;
+        }
+        if ($response->isCancelled()) {
+            return Canceled::NAME;
+        }
+        if ($response->isRedirect() || $response->isPending()) {
+            return Pending::NAME;
+        }
+
+        return Error::NAME;
+    }
+
+    private function updatePurchaseStatus(string $status): void
+    {
+        if ($status === Active::NAME) {
+            $this->purchase->received = date('Y-m-d H:i:s');
+        }
+        if ($status === Error::NAME && (string)$this->purchase->status === Active::NAME) {
+            // ignore an error received after the purchase was paid
+            return;
+        }
+        $this->purchase->updateStatus($status);
     }
 
     protected function processResponse($response)

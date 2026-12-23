@@ -62,17 +62,11 @@ class GatewayFactory
             $shortName .= '\\';
         }
 
-        $tries= [
-            '\\Paytic\Payments\\' . $shortName . 'Gateway',
-            '\\Paytic\Payments\Gateways\Providers\\' . $shortName . 'Gateway',
-            '\\Paytic\Payments\\' . $shortName . 'Gateway',
-            '\\Paytic\Payments\Gateways\Providers\\' . $shortName . 'Gateway'
-        ];
-        foreach ($tries as $try) {
-            if (class_exists($try)) {
-                return $try;
-            }
+        $class = '\\Paytic\Payments\\' . $shortName . 'Gateway';
+        if (class_exists($class)) {
+            return $class;
         }
+
         return '\\Paytic\Payments\Gateways\Providers\\' . $shortName . 'Gateway';
     }
 }
