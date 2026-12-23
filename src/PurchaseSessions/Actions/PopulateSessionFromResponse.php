@@ -60,4 +60,3 @@ class PopulateSessionFromResponse extends Action
         return $this->sessionRepository::encodeParams($params);
     }
 }
-

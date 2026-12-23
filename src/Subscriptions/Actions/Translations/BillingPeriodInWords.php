@@ -36,7 +36,9 @@ class BillingPeriodInWords extends Action
     {
         return $this->translator->trans(
             'payments-subscriptions.labels.' . $id,
-            $parameters, $domain, $locale
+            $parameters,
+            $domain,
+            $locale
         );
     }
 

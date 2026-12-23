@@ -110,5 +110,4 @@ trait PaymentsMethodsControllerTrait
     {
         return get_class(PaymentsModels::methods());
     }
-
 }
