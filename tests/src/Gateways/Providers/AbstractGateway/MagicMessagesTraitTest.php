@@ -13,14 +13,7 @@ class MagicMessagesTraitTest extends AbstractTestCase
 {
     public function testMagicRequestReceivesItsParameters(): void
     {
-        $gateway = new class {
-            use MagicMessagesTrait;
-
-            protected function createNamespacedRequest($class, array $parameters)
-            {
-                return [$class, $parameters];
-            }
-        };
+        $gateway = new TestMagicGateway();
 
         self::assertSame(
             ['ServerCompletePurchaseRequest', ['modelManager' => 'x']],
@@ -33,5 +26,15 @@ class MagicMessagesTraitTest extends AbstractTestCase
     {
         $this->expectException(InvalidArgumentException::class);
         Manager::gateway('does-not-exist');
+    }
+}
+
+class TestMagicGateway
+{
+    use MagicMessagesTrait;
+
+    protected function createNamespacedRequest($class, array $parameters)
+    {
+        return [$class, $parameters];
     }
 }

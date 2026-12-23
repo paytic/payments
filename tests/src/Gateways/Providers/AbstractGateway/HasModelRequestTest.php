@@ -38,17 +38,7 @@ class HasModelRequestTest extends AbstractTestCase
 
     public function testMissingParentLookupReturnsFalse(): void
     {
-        $request = new class {
-            use HasModelRequest;
-
-            protected function setParameter($key, $value)
-            {
-            }
-
-            protected function getParameter($key)
-            {
-            }
-        };
+        $request = new TestRequestWithoutParentLookup();
 
         self::assertFalse($request->getModelIdFromRequest());
     }
@@ -93,5 +83,18 @@ class TestModelRequest
     protected function getParameter($key)
     {
         return $key === 'modelManager' ? $this->manager : null;
+    }
+}
+
+class TestRequestWithoutParentLookup
+{
+    use HasModelRequest;
+
+    protected function setParameter($key, $value)
+    {
+    }
+
+    protected function getParameter($key)
+    {
     }
 }
