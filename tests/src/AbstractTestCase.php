@@ -24,7 +24,17 @@ abstract class AbstractTestCase extends AbstractTest
     {
         parent::setUp();
         ModelLocator::instance()->getModelRegistry()->setItems([]);
-        PaymentsModels::reset();
+        $this->resetPaymentsModels();
+    }
+
+    /**
+     * ModelFinder keeps the resolved repositories in static arrays and has no public way to clear them.
+     */
+    private function resetPaymentsModels(): void
+    {
+        foreach (['config', 'models', 'modelsClass', 'tables'] as $property) {
+            (new \ReflectionProperty(PaymentsModels::class, $property))->setValue(null, []);
+        }
     }
 
     /**

@@ -16,13 +16,13 @@ class RequestNotSupportedException extends InvalidArgumentException
      * @param AbstractGateway|null $gateway
      * @return self
      */
-    public static function create(string $request, AbstractGateway $gateway = null): self
+    public static function create(string $request, ?AbstractGateway $gateway = null): self
     {
         return new self(
             sprintf(
                 'Request %s is not supported for %s',
                 $request,
-                $gateway->getName()
+                $gateway ? $gateway->getName() : 'unknown gateway'
             )
         );
     }

@@ -127,7 +127,7 @@ trait SubscriptionTrait
             return false;
         }
         $lastTransaction = $this->getLastTransaction();
-        if ($lastTransaction->getStatus() == \Paytic\Payments\Models\Transactions\Statuses\Active::NAME) {
+        if (is_object($lastTransaction) && $lastTransaction->getStatus() == \Paytic\Payments\Models\Transactions\Statuses\Active::NAME) {
             return false;
         }
         return true;

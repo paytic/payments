@@ -10,6 +10,15 @@ use Paytic\Payments\Utility\PaymentsModels;
  */
 class PopulateSessionFromResponse extends Action
 {
+    private const RESPONSE_FIELDS = [
+        'isSuccessful' => 'isSuccessful',
+        'transactionReference' => 'getTransactionReference',
+        'transactionId' => 'getTransactionId',
+        'code' => 'getCode',
+        'message' => 'getMessage',
+        'notify' => 'getSessionDebug',
+    ];
+
     protected $sessionRepository;
 
     protected $session;
@@ -38,23 +47,10 @@ class PopulateSessionFromResponse extends Action
     protected function populate()
     {
         $data = [];
-        if (method_exists($this->response, 'isSuccessful')) {
-            $data['isSuccessful'] = $this->response->isSuccessful();
-        }
-        if (method_exists($this->response, 'getTransactionReference')) {
-            $data['transactionReference'] = $this->response->getTransactionReference();
-        }
-        if (method_exists($this->response, 'getTransactionId')) {
-            $data['transactionId'] = $this->response->getTransactionId();
-        }
-        if (method_exists($this->response, 'getCode')) {
-            $data['code'] = $this->response->getCode();
-        }
-        if (method_exists($this->response, 'getMessage')) {
-            $data['message'] = $this->response->getMessage();
-        }
-        if (method_exists($this->response, 'getSessionDebug')) {
-            $data['notify'] = $this->response->getSessionDebug();
+        foreach (self::RESPONSE_FIELDS as $field => $method) {
+            if (method_exists($this->response, $method)) {
+                $data[$field] = $this->response->{$method}();
+            }
         }
         $this->session->debug = $this->encodeParams($data);
     }
@@ -64,4 +60,3 @@ class PopulateSessionFromResponse extends Action
         return $this->sessionRepository::encodeParams($params);
     }
 }
-

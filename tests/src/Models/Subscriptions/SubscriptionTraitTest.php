@@ -145,4 +145,13 @@ class SubscriptionTraitTest extends AbstractTest
 
         self::assertSame('{}', $item->getPropertyRaw('metadata'));
     }
+
+    public function testHasPaymentIssueWithoutLastTransaction()
+    {
+        $item = Mockery::mock(Subscription::class)->makePartial();
+        $item->shouldReceive('getLastTransaction')->andReturn(false);
+        $item->status = Active::NAME;
+
+        self::assertTrue($item->hasPaymentIssue());
+    }
 }

@@ -18,10 +18,7 @@ class MarkUnpaidSubscription extends AbstractAction
     {
         $subscription = $this->getSubject();
 
-        $subscription->charge_attempts = 0;
-        $subscription->charge_at = null;
-        $subscription->setStatus(SubscriptionStatusInterface::UNPAID);
-        $subscription->update();
+        $this->stopChargingWithStatus($subscription, SubscriptionStatusInterface::UNPAID);
 
         PaymentsEvents::dispatch(SubscriptionMarkedUnpaid::class, $subscription);
     }

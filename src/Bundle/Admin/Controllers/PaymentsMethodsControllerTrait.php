@@ -46,7 +46,7 @@ trait PaymentsMethodsControllerTrait
         $message = $this->getModelManager()->getMessage('deleteFile.error');
         if ($fileName) {
             $files = $item->getFiles();
-            if ($files[$fileName]) {
+            if (isset($files[$fileName])) {
                 $files[$fileName]->delete();
                 $type = 'success';
                 $message = $this->getModelManager()->getMessage('deleteFile.success');
@@ -67,6 +67,9 @@ trait PaymentsMethodsControllerTrait
     {
         $methodTenant = $this->getPaymentTenant();
         $baseTenant = $item->getTenant();
+        if (!is_object($methodTenant) || !is_object($baseTenant)) {
+            return false;
+        }
         if ($methodTenant->getManager()->getController() != $baseTenant->getManager()->getController()) {
             return false;
         }
@@ -107,5 +110,4 @@ trait PaymentsMethodsControllerTrait
     {
         return get_class(PaymentsModels::methods());
     }
-
 }

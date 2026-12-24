@@ -26,8 +26,9 @@ trait CurrencyTrait
      */
     public function moneyHTMLFormat($amount)
     {
-        $integerValue = floor($amount);
-        $decimalValue = round(($amount - $integerValue)*100, 0);
+        $roundedAmount = round((float) $amount, 2);
+        $integerValue = floor($roundedAmount);
+        $decimalValue = (string) round(($roundedAmount - $integerValue) * 100);
         $intHTML = '<span class="money-int">'.number_format($integerValue).'</span>';
 
         $decimalHTML = '<sup class="money-decimal">.'

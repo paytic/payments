@@ -32,11 +32,13 @@ class BillingPeriodInWords extends Action
         return $this->translate('billing_period.' . $this->getSubject()->getBillingPeriod() . '.one');
     }
 
-    protected function translate(string $id, array $parameters = [], string $domain = null, string $locale = null)
+    protected function translate(string $id, array $parameters = [], ?string $domain = null, ?string $locale = null)
     {
         return $this->translator->trans(
             'payments-subscriptions.labels.' . $id,
-            $parameters, $domain, $locale
+            $parameters,
+            $domain,
+            $locale
         );
     }
 

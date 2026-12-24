@@ -23,7 +23,11 @@ class UpdateSubscriptionFromResponse
         if (!is_object($transaction) || $transaction->isSubscription() !== true) {
             return null;
         }
-        $notification->subscription = $notification->transaction->getSubscription();
+        $subscription = $transaction->getSubscription();
+        if (!is_object($subscription)) {
+            return null;
+        }
+        $notification->subscription = $subscription;
 
         if (is_object($notification->token)) {
             $notification->subscription->populateFromToken($notification->token);

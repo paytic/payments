@@ -57,11 +57,11 @@ trait HasModelRequest
     protected function generateModelFromRequestBody()
     {
         $idModel = $this->getModelIdFromRequest();
-        if (empty($idModel)) {
+        if (empty($idModel) || !is_scalar($idModel)) {
             return null;
         }
         $id = intval($idModel);
-        if (strlen($idModel) === strlen($id) && is_int($id) && $id > 0) {
+        if ($id > 0 && strlen((string) $idModel) === strlen((string) $id)) {
             return $this->findModel($idModel);
         }
 
@@ -75,7 +75,7 @@ trait HasModelRequest
      */
     public function getModelIdFromRequest()
     {
-        if (is_callable('parent::getModelIdFromRequest')) {
+        if (method_exists((string) get_parent_class(self::class), 'getModelIdFromRequest')) {
             /** @phpstan-ignore-next-line */
             return parent::getModelIdFromRequest();
         }

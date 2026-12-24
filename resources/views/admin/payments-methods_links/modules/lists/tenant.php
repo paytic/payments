@@ -1,6 +1,7 @@
 <?php
 
 use ByTIC\Icons\Icons;
+use Nip\Utility\EncodedHtmlString;
 use Paytic\Payments\MethodLinks\Models\PaymentMethodLink;
 use Paytic\Payments\Utility\PaymentsModels;
 
@@ -36,7 +37,7 @@ $methodLinksRepository = PaymentsModels::methodLinks();
                     <td>
                         <a href="<?= $method->getURL(); ?>" target="_blank">
                             <strong>
-                                <?= $method->getName('internal'); ?>
+                                <?= EncodedHtmlString::encode($method->getName('internal'), false) ?>
                             </strong>
                         </a>
                     </td>
@@ -85,7 +86,7 @@ $methodLinksRepository = PaymentsModels::methodLinks();
                         <label><?= translator()->trans('notes'); ?></label>
                         <textarea name="methods[<?= $methodLink->id; ?>][notes]"
                                   style="width: 100%"
-                        ><?= $methodLink->getNotes(); ?></textarea>
+                        ><?= EncodedHtmlString::encode($methodLink->getNotes()) ?></textarea>
                     </td>
                     <td>
                         <a href="<?= $methodLink->compileURL('delete'); ?>"

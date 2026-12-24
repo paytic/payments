@@ -1,6 +1,7 @@
 <?php
 
 use ByTIC\Money\Utility\Money;
+use Nip\Utility\EncodedHtmlString;
 use Paytic\Payments\Models\Transactions\Transaction;
 use Paytic\Payments\Utility\PaymentsModels;
 
@@ -36,7 +37,7 @@ $i = 1;
             </td>
             <td>
                 <?php if ($paymentMethod) { ?>
-                    <?= $paymentMethod->getName(); ?>
+                    <?= EncodedHtmlString::encode($paymentMethod->getName(), false) ?>
                 <?php } else { ?>
                     ---
                 <?php } ?>
@@ -50,7 +51,7 @@ $i = 1;
             <td>
                 <div class="font-monospace bg-light">
                     <i class="fas fa-credit-card"></i>
-                    <?= $item->card; ?>
+                    <?= EncodedHtmlString::encode($item->card, false) ?>
                 </div>
             </td>
             <td><?= $item->created; ?></td>

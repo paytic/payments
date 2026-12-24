@@ -1,5 +1,6 @@
 <?php
 
+use Nip\Utility\EncodedHtmlString;
 use Paytic\Payments\Models\Methods\PaymentMethod;
 use Paytic\Payments\Utility\PaymentsModels;
 
@@ -24,7 +25,7 @@ $tenant = $this->payment_link_tenant;
                         <?= $existingLink ? 'disabled' : ''; ?>
                         style="text-align: center;">
                     <i class="fas fa-plus-circle"></i>
-                    <?= $method->getName('internal'); ?>
+                    <?= EncodedHtmlString::encode($method->getName('internal'), false) ?>
                 </button>
             </form>
         <?php } ?>

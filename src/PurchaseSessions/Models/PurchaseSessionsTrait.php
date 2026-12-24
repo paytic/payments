@@ -6,6 +6,7 @@ use Exception;
 use Nip\Config\Config;
 use Omnipay\Common\Message\ResponseInterface;
 use Paytic\Payments\Actions\GatewayNotifications\CreateSessionFromResponse;
+use Paytic\Payments\Actions\GatewayNotifications\NotificationData;
 use Paytic\Payments\Gateways\Providers\AbstractGateway\Message\Traits\CompletePurchaseResponseTrait;
 use Paytic\Payments\Models\AbstractModels\HasDatabase\HasDatabaseConnectionTrait;
 use Paytic\Payments\Models\Purchase\Traits\IsPurchasableModelTrait;
@@ -30,7 +31,7 @@ trait PurchaseSessionsTrait
      */
     public function createFromResponse($response, $type)
     {
-        return CreateSessionFromResponse::handle($response, $response->getModel(), $type);
+        return CreateSessionFromResponse::handle(new NotificationData($type, $response, $response->getModel()));
     }
 
     /**
@@ -55,7 +56,13 @@ trait PurchaseSessionsTrait
         if (empty($params)) {
             return $params;
         }
-        return unserialize(gzuncompress(base64_decode($params)));
+        $serialized = @gzuncompress(base64_decode($params));
+        if ($serialized === false) {
+            // truncated or corrupted payload
+            return false;
+        }
+
+        return unserialize($serialized, ['allowed_classes' => false]);
     }
 
     public static function encodeParams($params)

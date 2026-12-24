@@ -22,6 +22,17 @@ abstract class AbstractAction extends Action
         return $this;
     }
 
+    /**
+     * @internal
+     */
+    protected function stopChargingWithStatus($subscription, string $status): void
+    {
+        $subscription->charge_attempts = 0;
+        $subscription->charge_at = null;
+        $subscription->setStatus($status);
+        $subscription->update();
+    }
+
     protected function triggerEvent($event, $params = [])
     {
         $params = array_merge($params, ['trigger' => $this->trigger]);

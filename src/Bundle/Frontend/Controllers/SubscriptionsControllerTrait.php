@@ -38,7 +38,7 @@ trait SubscriptionsControllerTrait
         /** @var Subscription $item */
         $item = $this->getModelFromRequest();
         $transactions = $item->getTransactions();
-        $lastTransaction = $item->getLastTransaction() ?? reset($transactions);
+        $lastTransaction = $item->getLastTransaction() ?: $transactions->first();
 
         $this->payload()->with([
             'item' => $item,

@@ -50,13 +50,10 @@ class ChargeSubscription extends ObservableAction
             return;
         }
 
-        PaymentsEvents::dispatch(SubscriptionChargeStartAttempt::class, $this->subscription);
-
         try {
-            try {
-                $this->subscription->guardIsChargeable();
-            } catch (SubscriptionNotChargeable $exception) {
-                $this->error('----- SUBSCRIPTION NOT CHARGEABLE: ' . $exception->getMessage());
+            PaymentsEvents::dispatch(SubscriptionChargeStartAttempt::class, $this->subscription);
+
+            if (!$this->isChargeable()) {
                 return;
             }
 
@@ -66,6 +63,18 @@ class ChargeSubscription extends ObservableAction
         } finally {
             $this->releaseProcessingLock();
         }
+    }
+
+    private function isChargeable(): bool
+    {
+        try {
+            $this->subscription->guardIsChargeable();
+        } catch (SubscriptionNotChargeable $exception) {
+            $this->error('----- SUBSCRIPTION NOT CHARGEABLE: ' . $exception->getMessage());
+            return false;
+        }
+
+        return true;
     }
 
     protected function acquireProcessingLock(): bool
@@ -116,6 +125,7 @@ class ChargeSubscription extends ObservableAction
         try {
             ChargeWithToken::process($transaction);
         } catch (Exception $exception) {
+            $this->error('----- CHARGE FAILED: ' . $exception->getMessage());
             return false;
         }
 

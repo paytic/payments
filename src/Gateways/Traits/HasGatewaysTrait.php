@@ -68,7 +68,7 @@ trait HasGatewaysTrait
 
         $gateway = clone $this->getGatewaysManager()::gateway($name);
         if (!($gateway instanceof GatewayInterface)) {
-            throw new Exception("Invalid gateway name ['.$name.'] in ".get_class($this));
+            throw new Exception("Invalid gateway name [{$name}] in ".get_class($this));
         }
         $gatewayParams = $this->getGatewayOptions();
         $gateway->initialize($gatewayParams);

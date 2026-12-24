@@ -57,7 +57,7 @@ trait ManageBillingCycle
     public function billEvery(int $interval, string $period)
     {
         if (!in_array($period, BillingPeriod::PERIOD)) {
-            throw new Exception("Invalid period [{$interval}] in " . get_class($this));
+            throw new Exception("Invalid period [{$period}] in " . get_class($this));
         }
         $this->subscription->billing_interval = $interval;
         $this->subscription->billing_period = $period;

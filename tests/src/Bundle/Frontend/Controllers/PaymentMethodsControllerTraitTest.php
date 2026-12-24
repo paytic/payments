@@ -54,4 +54,32 @@ class TestPaymentMethodsController
     {
         throw new \LogicException('Payment methods must not be loaded for a paid purchase');
     }
+
+    public function getResponse($autoInit = false)
+    {
+    }
+
+    public function getRequest($autoInit = false)
+    {
+    }
+
+    public function getConfig()
+    {
+    }
+
+    public function getView()
+    {
+    }
+
+    public function getAction()
+    {
+    }
+
+    protected function redirect($url, $code = null)
+    {
+    }
+
+    protected function flashRedirect($message, $url, $type = 'success', $name = false)
+    {
+    }
 }

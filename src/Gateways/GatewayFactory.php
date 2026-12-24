@@ -23,7 +23,7 @@ class GatewayFactory
      * @throws RuntimeException                 If no such gateway is found
      * @return GatewayInterface                 An object of class $class is created and returned
      */
-    public function create($class, ClientInterface $httpClient = null, HttpRequest $httpRequest = null)
+    public function create($class, ?ClientInterface $httpClient = null, ?HttpRequest $httpRequest = null)
     {
         if (!class_exists($class)) {
             $class = self::getGatewayClassName($class);
@@ -62,17 +62,11 @@ class GatewayFactory
             $shortName .= '\\';
         }
 
-        $tries= [
-            '\\Paytic\Payments\\' . $shortName . 'Gateway',
-            '\\Paytic\Payments\Gateways\Providers\\' . $shortName . 'Gateway',
-            '\\Paytic\Payments\\' . $shortName . 'Gateway',
-            '\\Paytic\Payments\Gateways\Providers\\' . $shortName . 'Gateway'
-        ];
-        foreach ($tries as $try) {
-            if (class_exists($try)) {
-                return $try;
-            }
+        $class = '\\Paytic\Payments\\' . $shortName . 'Gateway';
+        if (class_exists($class)) {
+            return $class;
         }
+
         return '\\Paytic\Payments\Gateways\Providers\\' . $shortName . 'Gateway';
     }
 }

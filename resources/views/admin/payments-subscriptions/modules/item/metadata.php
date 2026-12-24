@@ -1,5 +1,6 @@
 <?php
 
+use Nip\Utility\EncodedHtmlString;
 use Paytic\Payments\Models\Subscriptions\Subscription;
 
 /** @var Subscription $item */
@@ -13,11 +14,11 @@ $itemMetadata = $item->getMetadataObject();
             Cancellation
         </td>
         <td>
-            Trigger: <?= $itemMetadata->getCancellationTrigger() ?>
+            Trigger: <?= EncodedHtmlString::encode($itemMetadata->getCancellationTrigger(), false) ?>
             <br/>
-            Reasons: <?= implode(', ', $itemMetadata->getCancellationReasonsArray()) ?>
+            Reasons: <?= EncodedHtmlString::encode(implode(', ', $itemMetadata->getCancellationReasonsArray()), false) ?>
             <br/>
-            Comment: <?= $itemMetadata->getCancellationComment() ?>
+            Comment: <?= EncodedHtmlString::encode($itemMetadata->getCancellationComment(), false) ?>
         </td>
     </tr>
     </tbody>
