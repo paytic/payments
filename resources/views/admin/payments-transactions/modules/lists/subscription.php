@@ -1,5 +1,6 @@
 <?php
 
+use Nip\Utility\EncodedHtmlString;
 use Paytic\Payments\Models\Transactions\Transaction;
 use Paytic\Payments\Utility\PaymentsModels;
 
@@ -42,13 +43,13 @@ $items = $items ?? $this->transactions;
                     </a>
                 <?php } ?>
                 <a href="<?= $purchase->getURL(); ?>" title="" class="form-link">
-                    <?= htmlspecialchars((string) $purchase->getName(), ENT_QUOTES, 'UTF-8', false) ?>
+                    <?= EncodedHtmlString::encode($purchase->getName(), false) ?>
                 </a>
             </td>
             <td>
                 <?php if ($paymentMethod) { ?>
                     <a href="<?= $paymentMethod->getURL(); ?>" title="">
-                        <?= htmlspecialchars((string) $paymentMethod->getName(), ENT_QUOTES, 'UTF-8', false) ?>
+                        <?= EncodedHtmlString::encode($paymentMethod->getName(), false) ?>
                     </a>
                 <?php } else { ?>
                     ---
@@ -60,13 +61,13 @@ $items = $items ?? $this->transactions;
             <td>
                 <?= $item->getStatus()->getLabelHTML(); ?>
                 <code class="d-block">
-                    <?= htmlspecialchars((string) $item->getStatusMessage(), ENT_QUOTES, 'UTF-8', false) ?>
+                    <?= EncodedHtmlString::encode($item->getStatusMessage(), false) ?>
                 </code>
             </td>
             <td>
                 <div class="font-monospace bg-light">
                     <i class="fas fa-credit-card"></i>
-                    <?= htmlspecialchars((string) $item->card, ENT_QUOTES, 'UTF-8', false) ?>
+                    <?= EncodedHtmlString::encode($item->card, false) ?>
                 </div>
             </td>
             <td><?= $item->created; ?></td>

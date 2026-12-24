@@ -1,5 +1,6 @@
 <?php
 
+use Nip\Utility\EncodedHtmlString;
 use Paytic\Payments\Models\Transactions\Statuses\Pending;
 use Paytic\Payments\Models\Transactions\Transaction;
 use Paytic\Payments\Utility\PaymentsModels;
@@ -23,7 +24,7 @@ $token = $item->getToken();
         <td>
             <?php if ($method) : ?>
                 <a href="<?= $method->getURL(); ?>">
-                    <?= htmlspecialchars((string) $method->getName(), ENT_QUOTES, 'UTF-8', false) ?>
+                    <?= EncodedHtmlString::encode($method->getName(), false) ?>
                 </a>
             <?php else: ?>
                 ---
@@ -37,7 +38,7 @@ $token = $item->getToken();
         <td>
             <?php if ($token) : ?>
                 <a href="<?= $token->getURL(); ?>">
-                    <?= htmlspecialchars((string) $token->getName(), ENT_QUOTES, 'UTF-8', false) ?>
+                    <?= EncodedHtmlString::encode($token->getName(), false) ?>
                 </a>
                 <br/>
                 EXP: <?= $token->expiration; ?>

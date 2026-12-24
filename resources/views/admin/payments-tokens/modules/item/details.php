@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use Nip\Utility\EncodedHtmlString;
 use Paytic\Payments\Models\Tokens\Token;
 use Paytic\Payments\Utility\PaymentsModels;
 
@@ -18,7 +19,7 @@ $item ??= $this->item;
         </td>
         <td class="value">
             <a href="<?= $item->getURL(); ?>">
-                <?= htmlspecialchars((string) $item->getName(), ENT_QUOTES, 'UTF-8', false) ?>
+                <?= EncodedHtmlString::encode($item->getName(), false) ?>
             </a>
         </td>
     </tr>

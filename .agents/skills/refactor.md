@@ -54,8 +54,8 @@ and mark it `@deprecated`.
 
 - Request values can be missing, arrays, or belong to another tenant. Validate the type, then check that
   the record belongs to the current tenant or customer.
-- Escape every value in views with `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')`. Form values are stored
-  already encoded by `clean()`, so pass `false` as the fourth argument for those.
+- Escape every value in views with `Nip\Utility\EncodedHtmlString::encode($value)` from `bytic/utility`. Form
+  values are stored already encoded by `clean()`, so pass `false` as the second argument for those.
 - Call `unserialize()` only with `['allowed_classes' => false]`.
 - Never print gateway requests or responses (`var_dump`, `print_r`, exception output). They can hold keys
   and card tokens.
